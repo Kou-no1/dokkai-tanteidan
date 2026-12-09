@@ -1,0 +1,54 @@
+/* Local-only Chromium acceptance check. Run with Node 22 and Playwright. No user data. */
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync}=require('node:child_process');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),output=fs.mkdtempSync(path.join(os.tmpdir(),'s13-qa-'));
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json; charset=utf-8'};
+const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/app/')){res.writeHead(404).end();return;}const rel=decodeURIComponent(u.pathname.slice(5))||'index.html';if(!/^(?:[a-z0-9-]+\.(?:html|js|css|png|webmanifest))$/i.test(rel)){res.writeHead(404).end();return;}const file=path.join(root,rel);if(!fs.existsSync(file)){res.writeHead(404).end();return;}res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(400).end();}});
+const click=async(page,action)=>{const b=page.locator('button[data-act="'+action+'"]').first();if(await b.count()){await b.click();return;}if(action.startsWith('q:')){await page.locator('#home').click();await page.locator('button[data-act="studyCode"]').click();await page.locator('#study-code-input').fill(action.slice(2));await page.locator('#study-code-input').press('Enter');return;}throw Error('Missing action: '+action);};
+const visible=async(page,s)=>assert(await page.locator(s).first().isVisible(),s+' not visible');
+async function fits(page,label){const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));assert(size.scroll<=size.width+1,label+' overflow '+JSON.stringify(size));}
+async function home(page){await page.locator('#home').click();await visible(page,'main h1');}
+async function evidence(page,id,segments){await click(page,'q:'+id);for(const s of segments)await click(page,'seg:'+s);await click(page,'next');}
+async function printCheck(page,id,kind){
+ await home(page);await click(page,'printStudio');await click(page,'printOpen:'+id);
+ if(kind==='answer')await click(page,'printKind:answer');
+ await visible(page,'[data-sheet-kind="'+kind+'"]');assert.equal(await page.locator('[data-sheet-kind]').count(),1);
+ if(kind==='problem'){assert.equal(await page.locator('.ws-correct,.ws-evidence').count(),0);}
+ else{assert.equal(await page.locator('.ws-name').count(),0);}
+ await fits(page,id+' '+kind);
+ const file=path.join(output,id+'-'+kind+'.pdf');
+ const pdf=await page.pdf({path:file,preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});
+ assert(pdf.length>1024&&pdf.subarray(0,4).toString()==='%PDF',file);
+ const meta=execFileSync('pdfinfo',[file],{encoding:'utf8'});
+ const m=meta.match(/Pages:\s+(\d+)/);assert(m&&Number(m[1])>0,meta);
+ const size=meta.match(/Page size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts/);assert(size&&Math.abs(+size[1]-595.28)<3&&Math.abs(+size[2]-841.89)<3,'A4 portrait '+meta);
+ const txt=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});assert(txt.includes(id),id+' missing printed identifier');
+ return {id,kind,pages:Number(m[1]),bytes:pdf.length};
+}
+(async()=>{let browser;
+ try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port+'/app/';
+  browser=await chromium.launch({headless:true});const errors=[],context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base);await visible(page,'main h1');const ids=await page.evaluate(()=>PASSAGES.map(p=>p.id));assert.equal(ids.length,38);assert.equal(await page.evaluate(()=>PASSAGES.flatMap(p=>p.questions).length),118);
+  for(const width of [360,390,768,1280]){
+   await page.setViewportSize({width,height:850});await home(page);await fits(page,'home '+width);
+   for(let n=1;n<=6;n++){await click(page,'grade:'+n);await fits(page,'grade '+n+' '+width);assert(!(await page.locator('main').innerText()).includes('0/0問'));await home(page);}
+   await click(page,'q:S13-T01-Q1');await fits(page,'short '+width);await home(page);
+   await click(page,'q:S13-T31-Q3');await fits(page,'long '+width);await home(page);
+   await click(page,'q:S13-T32-Q4');await fits(page,'aptitude '+width);await home(page);
+   await click(page,'q:S13-T38-Q2');await fits(page,'info '+width);await home(page);
+   await click(page,'printStudio');await click(page,'printOpen:S13-T38');await fits(page,'worksheet '+width);await home(page);
+  }
+  await click(page,'studyCode');await page.locator('#study-code-input').fill(' Ｓ１３－Ｔ３１－Ｑ３ ');await page.locator('#study-code-input').press('Enter');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(Engine.KEY)).resume.qid),'S13-T31-Q3');
+  await click(page,'seg:s7');await click(page,'next');assert.equal(await page.evaluate(()=>document.activeElement?.id),'long-question');
+  await home(page);await page.evaluate(()=>localStorage.setItem(Engine.KEY,'{bad'));await page.reload();await visible(page,'.warning');await click(page,'grade:4');assert.equal(await page.evaluate(()=>localStorage.getItem(Engine.KEY)),'{bad');await page.locator('#settings').click();await visible(page,'[data-act="exportRaw"]');
+  await page.evaluate(()=>localStorage.removeItem(Engine.KEY));await page.reload();await visible(page,'main h1');
+  await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});await context.setOffline(true);
+  await page.goto(base+'?offline=1');await visible(page,'main h1');await click(page,'q:S13-T01-Q1');await visible(page,'[data-act="seg:s1"]');await context.setOffline(false);
+  await page.setViewportSize({width:1280,height:900});
+  const prints=[];for(const id of ids){for(const kind of ['problem','answer'])prints.push(await printCheck(page,id,kind));}
+  assert.equal(prints.length,76);assert.deepEqual(errors,[]);
+  const report={widths:[360,390,768,1280],grades:6,cases:ids.length,questions:118,printDocuments:prints.length,pages:prints.reduce((n,p)=>n+p.pages,0),offline:true,storageProtection:true,studyCode:true,pageErrors:errors,prints,visualReview:'not performed by this script'};
+  console.log(JSON.stringify(report,null,2));fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log('Chromium acceptance and A4 structure checks passed. Output:',output);await context.close();
+ }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+})().catch(e=>{console.error(e);process.exitCode=1;});

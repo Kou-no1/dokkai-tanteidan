@@ -14,5 +14,14 @@ return out;}
 function latestFor(state,qid){return [...state.attempts].reverse().find(a=>a.qid===qid);}
 function reviewIds(state){const latest=new Map();for(const a of state.attempts)latest.set(a.qid,a);return [...latest.values()].filter(a=>a.correct===false||a.correct===true&&a.evidence!=='exact'||a.hint||a.trapCorrect===false||a.writing===true&&a.evidence!=='exact').map(a=>a.qid);}
 function stats(state){const latest=new Map();for(const a of state.attempts)latest.set(a.qid,a);const objective=[...latest.values()].filter(a=>a.correct!==null);return {unique:latest.size,objective:objective.length,answers:objective.filter(a=>a.correct).length,evidence:objective.filter(a=>a.evidence==='exact').length,both:objective.filter(a=>a.correct&&a.evidence==='exact'&&!a.hint).length,open:[...latest.values()].filter(a=>a.correct===null).length,review:reviewIds(state).length};}
-const api={VERSION,KEY,SKILLS,fresh,evidence,result,sanitize,indexOf,latestFor,reviewIds,stats};if(typeof module!=='undefined'&&module.exports)module.exports=api;g.Engine=api;
+
+/* Release hardening: never replace a corrupt/unsupported stored backup implicitly. */
+function inspectBackup(raw,passages){const candidate=sanitize(raw,passages);if(candidate.attempts.length!==raw.attempts.length)throw Error('一部の学習記録を読み取れません。元のデータを保護するため復元を中止しました。');if(raw.resume!=null&&!candidate.resume)throw Error('途中の学習記録を読み取れません。元のデータを保護するため復元を中止しました。');return candidate;}
+function readStorage(storage,passages){let raw;try{raw=storage.getItem(KEY);}catch{return {state:fresh(),locked:true,raw:null,error:true};}if(raw==null)return {state:fresh(),locked:false,raw:null,error:false};try{return {state:inspectBackup(JSON.parse(raw),passages),locked:false,raw:null,error:false};}catch{return {state:fresh(),locked:true,raw,error:true};}}
+function writeStorage(storage,state,lock,explicit=false){if(lock.locked&&!explicit)return false;try{storage.setItem(KEY,JSON.stringify(state));lock.locked=false;lock.raw=null;lock.error=false;return true;}catch{lock.error=true;return false;}}
+function normalizeStudyCode(value){return String(value??'').normalize('NFKC').trim().toUpperCase().replace(/[‐‑‒–—−ー]/g,'-').replace(/\s+/g,'');}
+function resolveStudyCode(passages,value){const id=normalizeStudyCode(value);if(!/^S13-T\d{2}(?:-Q\d+)?$/.test(id))return null;const p=passages.find(p=>p.id===id);if(p)return {type:'passage',id:p.id};const item=indexOf(passages,id);return item?{type:'question',id:item.q.id}:null;}
+function recommend(items,state){const review=new Set(reviewIds(state));return items.find(x=>review.has(x.q.id))||items.find(x=>!latestFor(state,x.q.id))||items[0]||null;}
+
+const api={VERSION,KEY,SKILLS,fresh,evidence,result,sanitize,indexOf,latestFor,reviewIds,stats,inspectBackup,readStorage,writeStorage,normalizeStudyCode,resolveStudyCode,recommend};if(typeof module!=='undefined'&&module.exports)module.exports=api;g.Engine=api;
 })(globalThis);
