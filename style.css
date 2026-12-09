@@ -7,3 +7,6 @@
 
 /* Low-grade reading support */
 ruby{ruby-position:over}rt{font-size:.58em;letter-spacing:0;font-weight:500;color:inherit}.segment:has(ruby),.answer-row:has(ruby){line-height:2.35}.question:has(ruby){line-height:2.15}.reading-aid{margin:.75rem 0 1rem;border:1px solid var(--line);border-radius:12px;padding:.7rem;background:var(--paper)}.reading-aid h2{font-size:1rem;margin:0 0 .5rem}.aid-buttons{display:flex;flex-wrap:wrap;gap:.45rem}.aid-buttons button{min-height:48px;flex:1 1 125px;text-align:center;font-size:.92rem}.reading-aid p{font-size:.83rem;margin:.4rem 0 0}.contrast .reading-aid{border:2px solid currentColor}@media(max-width:520px){.aid-buttons button{flex:1 1 135px}}@media print{rt{font-size:.55em}}
+
+/* Choice-comparison workshop */
+.trap-panel,.trap-example{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.9rem;margin:.8rem 0}.trap-panel h3{margin:.1rem 0 .5rem}.trap-example small{font-weight:700;color:var(--muted)}.trap-example p{margin:.3rem 0 .65rem;overflow-wrap:anywhere}.trap-wrong{border-left:4px solid currentColor;background:var(--bg);padding:.65rem .75rem;margin:.6rem 0;font-weight:700;overflow-wrap:anywhere}.trap-feedback:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.contrast .trap-example,.contrast .trap-panel{border:2px solid currentColor}
