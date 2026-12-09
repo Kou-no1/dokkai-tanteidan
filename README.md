@@ -5,8 +5,8 @@
 - 22本文66問（v0.2.0の18本文58問を変更せず、指示語・接続語4本文8問を追加）。
 - 学年別、自由選択、受験、教科横断、文章の目的、復習・記録。読み方の道具箱と技能別記録を追加。自由記述は自動採点しない。
 - 現行要領の部分対応案、次期改訂答申案の先取り（正式告示前）。教材の第三者レビューは未完了。
-- `node --test tests/content.test.cjs`、ローカルHTTPで `index.html` を確認。PWA・永続保存・実機・公開前QAは別途実施。
+- `node --test tests/content.test.cjs`、ローカルHTTPで `index.html` を確認。リポジトリ読み戻し後にテスト関数をJS環境で68件実行し全件合格（Nodeランナー・新UI実ブラウザ未実施）。PWA・永続保存・実機・公開前QAは別途実施。
 - 保存キー `manabitane.s13.dokkai.preview.v1` を維持。既存の問題IDを変更しない。
 - 児童データの外部送信・認証・広告・販売なし。`main` へのマージやPages公開は行わない。
 
-前版の実行時ソースを単体HTMLから復元。編集用データは content.js、training.js および docs/content-ledger.json。旧版ZIPの生成スクリプト・実機検証資料は未移行。512pxアイコンは別途復元する。
+前版の実行時ソースを単体HTMLから復元。編集用データは content.js、training.js および docs/content-ledger.json。旧版ZIPの生成スクリプト・実機検証資料は未移行。192px・512pxアイコンは前版の原本を復元済み。
