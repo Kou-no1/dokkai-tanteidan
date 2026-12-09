@@ -1,0 +1,17 @@
+{
+  "name": "読解探偵団（試作）",
+  "short_name": "読解探偵団",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2eee3",
+  "theme_color": "#193b52",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

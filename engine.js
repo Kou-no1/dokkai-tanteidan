@@ -1,0 +1,18 @@
+(function(g){'use strict';
+const VERSION=1,KEY='manabitane.s13.dokkai.preview.v1';
+const SKILLS=['順序','根拠','行動','指示語','接続語','理由','条件','中心文','心情','構成','事実と意見','要旨','表現','資料比較','複数解釈'];
+const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const fresh=()=>({version:VERSION,grade:null,unit:null,settings:{large:false,contrast:false},attempts:[],resume:null});
+const uniq=x=>[...new Set(x)];
+function evidence(q,selected,answer){const sets=q.mode==='open'?(q.evidence[String(answer)]||[]):q.evidence; if(!sets.length)return 'self';const ss=uniq(selected);if(sets.some(s=>s.length===ss.length&&s.every(i=>ss.includes(i))))return 'exact';if(sets.some(s=>s.every(i=>ss.includes(i))))return 'extra';if(sets.some(s=>s.some(i=>ss.includes(i))))return 'partial';return 'missing';}
+function result(q,selected,answer){return {answer:q.mode==='open'?null:answer===q.correct,evidence:evidence(q,selected,answer)};}
+function indexOf(passages,qid){for(const p of passages){const i=p.questions.findIndex(q=>q.id===qid);if(i!==-1)return {p,q:p.questions[i],i};}return null;}
+function sanitize(raw,passages){if(!isObj(raw)||raw.version!==VERSION)throw Error('対応していない保存形式です。'); const out=fresh();if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)out.grade=raw.grade;if(SKILLS.includes(raw.unit))out.unit=raw.unit;out.settings={large:raw.settings?.large===true,contrast:raw.settings?.contrast===true};if(!Array.isArray(raw.attempts))throw Error('記録の形式が違います。');if(raw.attempts.length>5000)throw Error('記録が多すぎます。');
+for(const a of raw.attempts){if(!isObj(a))continue;const item=indexOf(passages,a.qid);if(!item||!Number.isInteger(a.answer)||a.answer<0||a.answer>=item.q.options.length||!Array.isArray(a.selected)||!['self','hint'].includes(a.reason)||typeof a.time!=='string'||!Number.isFinite(Date.parse(a.time)))continue;const selected=uniq(a.selected.filter(s=>item.p.segments.some(x=>x.id===s)));if(!selected.length)continue;const r=result(item.q,selected,a.answer);out.attempts.push({qid:a.qid,answer:a.answer,selected,reason:a.reason,hint:a.hint===true,time:new Date(a.time).toISOString(),correct:r.answer,evidence:r.evidence});}
+if(isObj(raw.resume)){const item=indexOf(passages,raw.resume.qid);if(item){const selected=uniq((Array.isArray(raw.resume.selected)?raw.resume.selected:[]).filter(s=>item.p.segments.some(x=>x.id===s)));const answer=Number.isInteger(raw.resume.answer)&&raw.resume.answer>=0&&raw.resume.answer<item.q.options.length?raw.resume.answer:null;const stage=['evidence','choice','reason'].includes(raw.resume.stage)?raw.resume.stage:'evidence';out.resume={qid:item.q.id,selected,answer,stage:!selected.length?'evidence':answer===null&&stage==='reason'?'choice':stage,hint:raw.resume.hint===true};}}
+return out;}
+function latestFor(state,qid){return [...state.attempts].reverse().find(a=>a.qid===qid);}
+function reviewIds(state){const latest=new Map();for(const a of state.attempts)latest.set(a.qid,a);return [...latest.values()].filter(a=>a.correct===false||a.correct===true&&a.evidence!=='exact'||a.hint).map(a=>a.qid);}
+function stats(state){const latest=new Map();for(const a of state.attempts)latest.set(a.qid,a);const objective=[...latest.values()].filter(a=>a.correct!==null);return {unique:latest.size,objective:objective.length,answers:objective.filter(a=>a.correct).length,evidence:objective.filter(a=>a.evidence==='exact').length,both:objective.filter(a=>a.correct&&a.evidence==='exact'&&!a.hint).length,open:[...latest.values()].filter(a=>a.correct===null).length,review:reviewIds(state).length};}
+const api={VERSION,KEY,SKILLS,fresh,evidence,result,sanitize,indexOf,latestFor,reviewIds,stats};if(typeof module!=='undefined'&&module.exports)module.exports=api;g.Engine=api;
+})(globalThis);
