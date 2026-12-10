@@ -25,6 +25,23 @@ async function printCheck(page,id,kind){
  const txt=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});assert(txt.includes(id),id+' missing printed identifier');
  return {id,kind,pages:Number(m[1]),bytes:pdf.length};
 }
+
+async function writingPrintCheck(page,id,kind){
+ await home(page);await click(page,'printStudio');await click(page,'writingPrintHome');await click(page,'wlpOpen:'+id);
+ if(kind!=='problem')await click(page,'wlpKind:'+kind);
+ await visible(page,'[data-wlp-kind="'+kind+'"]');assert.equal(await page.locator('[data-wlp-kind]').count(),1);
+ const q=await page.evaluate(id=>{const q=WritingLab.find(id);return {sample:q.sample,max:WritingLab.getBand(q.band).max};},id);
+ if(kind==='problem'){assert.equal(await page.locator('.wlp-cell').count(),q.max);assert(!(await page.locator('.wlp-paper').innerText()).includes(q.sample));}else assert.equal(await page.locator('.wlp-cell,.wlp-name').count(),0);
+ await fits(page,id+' '+kind);
+ const file=path.join(output,'S13-'+id+'-'+kind+'.pdf'),pdf=await page.pdf({path:file,preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});
+ assert(pdf.length>1024&&pdf.subarray(0,4).toString()==='%PDF',file);
+ const meta=execFileSync('pdfinfo',[file],{encoding:'utf8'}),m=meta.match(/Pages:\s+(\d+)/),size=meta.match(/Page size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts/);
+ assert(m&&Number(m[1])===1,id+' '+kind+' must fit one A4 page: '+meta);
+ assert(size&&Math.abs(+size[1]-595.28)<3&&Math.abs(+size[2]-841.89)<3,'A4 portrait '+meta);
+ const txt=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});assert(txt.includes('S13-'+id),id+' missing printed identifier');assert(txt.includes('読解探偵団'),id+' missing printed header');
+ return {id,kind,pages:Number(m[1]),bytes:pdf.length};
+}
+
 (async()=>{let browser;
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port+'/app/';
@@ -61,16 +78,20 @@ async function printCheck(page,id,kind){
   // Writing lab: verify all sixteen visible task routes, no sample leak, revision and no persistent mutation.
   await home(page);const wlBefore=await page.evaluate(()=>localStorage.getItem(Engine.KEY));
   for(const width of [360,390,768,1280]){await page.setViewportSize({width,height:850});const cases=await page.evaluate(()=>WritingLab.tasks.map(q=>({id:q.id,band:q.band,pick:[...new Set(q.groups.map(g=>g.ids[0]))],sample:q.sample})));for(const q of cases){await click(page,'writingLabHome');await fits(page,'writing hub '+width);await click(page,'wlBand:'+q.band);await click(page,'wlOpen:'+q.id);await fits(page,'writing evidence '+q.id+' '+width);assert(await page.locator('[data-act="wlNext"]').isDisabled());assert(!(await page.locator('main').innerText()).includes(q.sample));for(const i of q.pick)await click(page,'wlEvidence:'+i);await click(page,'wlNext');await page.locator('#wlNote-0').fill('構成メモテスト');await click(page,'wlNext');assert(await page.locator('[data-act="wlReview"]').isDisabled());assert((await page.locator('main').innerText()).includes('構成メモテスト'));await page.locator('#wlDraft').fill('記述テスト');assert((await page.locator('#wlCount').innerText()).includes('5字'));await fits(page,'writing draft '+q.id+' '+width);await click(page,'wlReview');await visible(page,'.wl-review');assert((await page.locator('.wl-review').innerText()).includes(q.sample));await click(page,'wlSelf:0');assert((await page.locator('#wlSelfCount').innerText()).includes('1 /'));await click(page,'wlRevise');assert.equal(await page.locator('#wlDraft').inputValue(),'記述テスト');await page.locator('#wlDraft').fill('');await click(page,'wlSkip');assert(await page.locator('[data-act="wlSelf:0"]').isDisabled());await fits(page,'writing review '+q.id+' '+width);if(q.id==='WL09'){await click(page,'wlRecheck');await visible(page,'[data-act="wlEvidence:1"]');await click(page,'wlNext');assert.equal(await page.locator('#wlNote-0').inputValue(),'構成メモテスト');await click(page,'wlNext');await click(page,'wlSkip');await click(page,'wlOpen:WL10');await visible(page,'[data-act="wlEvidence:0"]');}assert.equal(await page.evaluate(()=>localStorage.getItem(Engine.KEY)),wlBefore);await home(page);}}
+  // Worksheet studio uses the canonical writing tasks and keeps all prior records unchanged.
+  await home(page);const printBefore=await page.evaluate(()=>localStorage.getItem(Engine.KEY));
+  for(const width of [360,390,768,1280]){await page.setViewportSize({width,height:850});await home(page);await click(page,'printStudio');await click(page,'writingPrintHome');await fits(page,'writing print hub '+width);await click(page,'wlpBand:100');assert.equal(await page.locator('[data-act^="wlpOpen:"]').count(),4);await click(page,'wlpOpen:WL07');await fits(page,'writing problem '+width);await click(page,'wlpKind:answer');await fits(page,'writing answer '+width);await click(page,'wlpKind:guide');await fits(page,'writing guide '+width);await click(page,'wlOpen:WL07');await visible(page,'[data-act="wlEvidence:0"]');assert.equal(await page.evaluate(()=>localStorage.getItem(Engine.KEY)),printBefore);}
+  await home(page);await click(page,'studyCode');await page.locator('#study-code-input').fill(' Ｓ１３－ＷＬ０１ ');await page.locator('#study-code-input').press('Enter');await visible(page,'[data-act="wlEvidence:1"]');assert.equal(await page.evaluate(()=>localStorage.getItem(Engine.KEY)),printBefore);await home(page);
   await click(page,'studyCode');await page.locator('#study-code-input').fill(' Ｓ１３－Ｔ３１－Ｑ３ ');await page.locator('#study-code-input').press('Enter');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(Engine.KEY)).resume.qid),'S13-T31-Q3');
   await click(page,'seg:s7');await click(page,'next');assert.equal(await page.evaluate(()=>document.activeElement?.id),'long-question');
   await home(page);await page.evaluate(()=>localStorage.setItem(Engine.KEY,'{bad'));await page.reload();await visible(page,'.warning');await click(page,'grade:4');assert.equal(await page.evaluate(()=>localStorage.getItem(Engine.KEY)),'{bad');await page.locator('#settings').click();await visible(page,'[data-act="exportRaw"]');
   await page.evaluate(()=>localStorage.removeItem(Engine.KEY));await page.reload();await visible(page,'main h1');
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});await context.setOffline(true);
-  await page.goto(base+'?offline=1');await visible(page,'main h1');await click(page,'readingMapHome');await click(page,'rmType:reference');await click(page,'rmOpen:RM01');await visible(page,'.rm-diagram');await home(page);await click(page,'writingLabHome');await click(page,'wlBand:20');await click(page,'wlOpen:WL01');await visible(page,'[data-act="wlEvidence:1"]');await home(page);await click(page,'q:S13-T01-Q1');await visible(page,'[data-act="seg:s1"]');await context.setOffline(false);
+  await page.goto(base+'?offline=1');await visible(page,'main h1');await click(page,'readingMapHome');await click(page,'rmType:reference');await click(page,'rmOpen:RM01');await visible(page,'.rm-diagram');await home(page);await click(page,'writingLabHome');await click(page,'wlBand:20');await click(page,'wlOpen:WL01');await visible(page,'[data-act="wlEvidence:1"]');await home(page);await click(page,'q:S13-T01-Q1');await visible(page,'[data-act="seg:s1"]');await home(page);await click(page,'printStudio');await click(page,'writingPrintHome');await click(page,'wlpOpen:WL01');await visible(page,'.wlp-cells');await context.setOffline(false);
   await page.setViewportSize({width:1280,height:900});
   const prints=[];for(const id of ids){for(const kind of ['problem','answer'])prints.push(await printCheck(page,id,kind));}
-  assert.equal(prints.length,122);assert.deepEqual(errors,[]);
-  const report={widths:[360,390,768,1280],grades:6,cases:ids.length,questions:204,printDocuments:prints.length,pages:prints.reduce((n,p)=>n+p.pages,0),offline:true,storageProtection:true,studyCode:true,pageErrors:errors,prints,visualReview:'not performed by this script'};
+  assert.equal(prints.length,122);const writingPrints=[];const writingIds=await page.evaluate(()=>WritingLab.tasks.map(q=>q.id));for(const id of writingIds)for(const kind of ['problem','answer','guide'])writingPrints.push(await writingPrintCheck(page,id,kind));assert.equal(writingPrints.length,48);assert.deepEqual(errors,[]);
+  const report={widths:[360,390,768,1280],grades:6,cases:ids.length,questions:204,printDocuments:prints.length,pages:prints.reduce((n,p)=>n+p.pages,0),writingPrintDocuments:writingPrints.length,writingPrintPages:writingPrints.reduce((n,p)=>n+p.pages,0),writingPrints,offline:true,storageProtection:true,studyCode:true,pageErrors:errors,prints,visualReview:'not performed by this script'};
   console.log(JSON.stringify(report,null,2));fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log('Chromium acceptance and A4 structure checks passed. Output:',output);await context.close();
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
