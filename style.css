@@ -29,3 +29,6 @@ ruby{ruby-position:over}rt{font-size:.58em;letter-spacing:0;font-weight:500;colo
 
 /* Release candidate: code lookup and keyboard/scroll destinations. */
 #study-code-form{max-width:600px;display:grid;gap:.75rem}#study-code-input{width:100%;min-height:48px;padding:.75rem;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--white);font:inherit}#question-work,#apt-question,#long-question{scroll-margin-top:12px}#question-work:focus-visible,#apt-question:focus-visible,#long-question:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.warning{border:1px solid #a65320;padding:.7rem;border-radius:8px;line-height:1.6}.contrast .warning{border:2px solid currentColor}
+
+/* Early reading: kana-first sequence. */
+.low-guide{border-left:4px solid var(--teal);padding:.4rem .65rem;margin:.5rem 0 .8rem;background:var(--paper);font-size:.9rem;line-height:1.65}.contrast .low-guide{border-color:currentColor}

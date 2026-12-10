@@ -1,4 +1,4 @@
-/* S13: readings curated for the six original lower-grade texts. No guessed readings for other texts. */
+/* S13: readings curated for the original lower-grade texts. No guessed readings for other texts. */
 (function(g){'use strict';
 const WORDS=Object.freeze({
   "複数": "ふくすう",
@@ -92,7 +92,20 @@ const WORDS=Object.freeze({
   "本文": "ほんぶん",
   "話": "はな",
   "自分": "じぶん",
-  "指": "さ"
+  "指": "さ",
+  "土": "つち",
+  "白": "しろ",
+  "青": "あお",
+  "本": "ほん",
+  "会": "かい",
+  "人": "ひと",
+  "休": "やす",
+  "思": "おも",
+  "新": "あたら",
+  "同": "おな",
+  "一度": "いちど",
+  "地図": "ちず",
+  "大切": "たいせつ"
 });
 const keys=Object.keys(WORDS).sort((a,b)=>b.length-a.length);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

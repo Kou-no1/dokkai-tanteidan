@@ -29,11 +29,12 @@ async function printCheck(page,id,kind){
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port+'/app/';
   browser=await chromium.launch({headless:true});const errors=[],context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base);await visible(page,'main h1');const ids=await page.evaluate(()=>PASSAGES.map(p=>p.id));assert.equal(ids.length,38);assert.equal(await page.evaluate(()=>PASSAGES.flatMap(p=>p.questions).length),118);
+  await page.goto(base);await visible(page,'main h1');const ids=await page.evaluate(()=>PASSAGES.map(p=>p.id));assert.equal(ids.length,46);assert.equal(await page.evaluate(()=>PASSAGES.flatMap(p=>p.questions).length),142);
   for(const width of [360,390,768,1280]){
    await page.setViewportSize({width,height:850});await home(page);await fits(page,'home '+width);
    for(let n=1;n<=6;n++){await click(page,'grade:'+n);await fits(page,'grade '+n+' '+width);assert(!(await page.locator('main').innerText()).includes('0/0問'));await home(page);}
    await click(page,'q:S13-T01-Q1');await fits(page,'short '+width);await home(page);
+   await click(page,'q:S13-T43-Q1');await fits(page,'low-grade '+width);await visible(page,'.low-guide');await home(page);
    await click(page,'q:S13-T31-Q3');await fits(page,'long '+width);await home(page);
    await click(page,'q:S13-T32-Q4');await fits(page,'aptitude '+width);await home(page);
    await click(page,'q:S13-T38-Q2');await fits(page,'info '+width);await home(page);
@@ -47,8 +48,8 @@ async function printCheck(page,id,kind){
   await page.goto(base+'?offline=1');await visible(page,'main h1');await click(page,'q:S13-T01-Q1');await visible(page,'[data-act="seg:s1"]');await context.setOffline(false);
   await page.setViewportSize({width:1280,height:900});
   const prints=[];for(const id of ids){for(const kind of ['problem','answer'])prints.push(await printCheck(page,id,kind));}
-  assert.equal(prints.length,76);assert.deepEqual(errors,[]);
-  const report={widths:[360,390,768,1280],grades:6,cases:ids.length,questions:118,printDocuments:prints.length,pages:prints.reduce((n,p)=>n+p.pages,0),offline:true,storageProtection:true,studyCode:true,pageErrors:errors,prints,visualReview:'not performed by this script'};
+  assert.equal(prints.length,92);assert.deepEqual(errors,[]);
+  const report={widths:[360,390,768,1280],grades:6,cases:ids.length,questions:142,printDocuments:prints.length,pages:prints.reduce((n,p)=>n+p.pages,0),offline:true,storageProtection:true,studyCode:true,pageErrors:errors,prints,visualReview:'not performed by this script'};
   console.log(JSON.stringify(report,null,2));fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log('Chromium acceptance and A4 structure checks passed. Output:',output);await context.close();
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
