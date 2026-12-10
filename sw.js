@@ -1,7 +1,7 @@
 /* Scope-specific versioned offline shell. No automatic activation over open tabs. */
 const BASE=new URL(self.registration.scope);
 const PREFIX='manabitane-s13-shell:'+BASE.pathname+':';
-const CACHE=PREFIX+'1.0.0-rc.6';
+const CACHE=PREFIX+'1.0.0-rc.7';
 const ASSETS=['./','./index.html','./style.css','./content.js','./training.js','./choice-lab.js','./long-read.js','./aptitude.js','./info-lab.js','./low-grade.js','./middle-grade.js','./advanced-long.js','./advanced-aptitude.js','./curriculum.js','./engine.js','./reading-aid.js','./print-studio.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const URLS=new Set(ASSETS.map(p=>new URL(p,BASE).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...URLS].map(u=>new Request(u,{cache:'reload'}))))));
