@@ -32,3 +32,6 @@ ruby{ruby-position:over}rt{font-size:.58em;letter-spacing:0;font-weight:500;colo
 
 /* Early reading: kana-first sequence. */
 .low-guide{border-left:4px solid var(--teal);padding:.4rem .65rem;margin:.5rem 0 .8rem;background:var(--paper);font-size:.9rem;line-height:1.65}.contrast .low-guide{border-color:currentColor}
+
+/* Context vocabulary cards; meaning is revealed only on the result screen. */
+.vocab-guide p{line-height:1.85}.vocab-result{border:1px solid var(--line);border-left:4px solid var(--teal);background:var(--paper);border-radius:12px;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}.vocab-result h3{margin:.15rem 0 .5rem}.vocab-word{font-size:1.45rem;font-weight:700;margin:.65rem 0}.vocab-result dl{margin:.5rem 0}.vocab-result dt{font-weight:700;color:var(--ink);margin:.65rem 0 .2rem}.vocab-result dd{margin:0 0 .75rem;line-height:1.7}.vocab-result rt,.cards h2 rt{font-size:.55em}.contrast .vocab-result{border-color:currentColor}

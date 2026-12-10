@@ -1,6 +1,6 @@
 (function(g){'use strict';
 const VERSION=1,KEY='manabitane.s13.dokkai.preview.v1';
-const SKILLS=['順序','根拠','行動','指示語','接続語','理由','条件','中心文','心情','構成','事実と意見','要旨','表現','資料比較','複数解釈'];
+const SKILLS=['順序','根拠','行動','指示語','接続語','理由','条件','中心文','心情','構成','事実と意見','要旨','表現','資料比較','複数解釈','語彙'];
 const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const fresh=()=>({version:VERSION,grade:null,unit:null,settings:{large:false,contrast:false,ruby:true,slowSpeech:false},attempts:[],resume:null});
 const uniq=x=>[...new Set(x)];

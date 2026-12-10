@@ -1,7 +1,7 @@
 /* Local-only Chromium acceptance check. Run with Node 22 and Playwright. No user data. */
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'..'),output=fs.mkdtempSync(path.join(os.tmpdir(),'s13-qa-'));
+const root=path.resolve(__dirname,'..'),output=process.env.S13_QA_OUTPUT?path.resolve(process.env.S13_QA_OUTPUT):fs.mkdtempSync(path.join(os.tmpdir(),'s13-qa-'));fs.mkdirSync(output,{recursive:true});
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json; charset=utf-8'};
 const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/app/')){res.writeHead(404).end();return;}const rel=decodeURIComponent(u.pathname.slice(5))||'index.html';if(!/^(?:[a-z0-9-]+\.(?:html|js|css|png|webmanifest))$/i.test(rel)){res.writeHead(404).end();return;}const file=path.join(root,rel);if(!fs.existsSync(file)){res.writeHead(404).end();return;}res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(400).end();}});
 const click=async(page,action)=>{const b=page.locator('button[data-act="'+action+'"]').first();if(await b.count()){await b.click();return;}if(action.startsWith('q:')){await page.locator('#home').click();await page.locator('button[data-act="studyCode"]').click();await page.locator('#study-code-input').fill(action.slice(2));await page.locator('#study-code-input').press('Enter');return;}throw Error('Missing action: '+action);};
@@ -29,17 +29,19 @@ async function printCheck(page,id,kind){
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port+'/app/';
   browser=await chromium.launch({headless:true});const errors=[],context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base);await visible(page,'main h1');const ids=await page.evaluate(()=>PASSAGES.map(p=>p.id));assert.equal(ids.length,46);assert.equal(await page.evaluate(()=>PASSAGES.flatMap(p=>p.questions).length),142);
+  await page.goto(base);await visible(page,'main h1');const ids=await page.evaluate(()=>PASSAGES.map(p=>p.id));assert.equal(ids.length,54);assert.equal(await page.evaluate(()=>PASSAGES.flatMap(p=>p.questions).length),166);
   for(const width of [360,390,768,1280]){
    await page.setViewportSize({width,height:850});await home(page);await fits(page,'home '+width);
    for(let n=1;n<=6;n++){await click(page,'grade:'+n);await fits(page,'grade '+n+' '+width);assert(!(await page.locator('main').innerText()).includes('0/0問'));await home(page);}
    await click(page,'q:S13-T01-Q1');await fits(page,'short '+width);await home(page);
    await click(page,'q:S13-T43-Q1');await fits(page,'low-grade '+width);await visible(page,'.low-guide');await home(page);
+   await click(page,'vocabHome');await fits(page,'vocabulary '+width);await click(page,'vocabGrade:3');await click(page,'q:S13-T47-Q1');assert.equal(await page.locator('.vocab-result').count(),0);await fits(page,'context-word '+width);await home(page);
    await click(page,'q:S13-T31-Q3');await fits(page,'long '+width);await home(page);
    await click(page,'q:S13-T32-Q4');await fits(page,'aptitude '+width);await home(page);
    await click(page,'q:S13-T38-Q2');await fits(page,'info '+width);await home(page);
    await click(page,'printStudio');await click(page,'printOpen:S13-T38');await fits(page,'worksheet '+width);await home(page);
   }
+  await click(page,'vocabHome');await click(page,'q:S13-T47-Q1');await click(page,'seg:s3');await click(page,'next');await click(page,'choice:1');await click(page,'next');await click(page,'finish:self');await visible(page,'.vocab-result');assert((await page.locator('.vocab-result').innerText()).includes('別の場面で使うと'));await fits(page,'vocabulary result');await home(page);
   await click(page,'studyCode');await page.locator('#study-code-input').fill(' Ｓ１３－Ｔ３１－Ｑ３ ');await page.locator('#study-code-input').press('Enter');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(Engine.KEY)).resume.qid),'S13-T31-Q3');
   await click(page,'seg:s7');await click(page,'next');assert.equal(await page.evaluate(()=>document.activeElement?.id),'long-question');
   await home(page);await page.evaluate(()=>localStorage.setItem(Engine.KEY,'{bad'));await page.reload();await visible(page,'.warning');await click(page,'grade:4');assert.equal(await page.evaluate(()=>localStorage.getItem(Engine.KEY)),'{bad');await page.locator('#settings').click();await visible(page,'[data-act="exportRaw"]');
@@ -48,8 +50,8 @@ async function printCheck(page,id,kind){
   await page.goto(base+'?offline=1');await visible(page,'main h1');await click(page,'q:S13-T01-Q1');await visible(page,'[data-act="seg:s1"]');await context.setOffline(false);
   await page.setViewportSize({width:1280,height:900});
   const prints=[];for(const id of ids){for(const kind of ['problem','answer'])prints.push(await printCheck(page,id,kind));}
-  assert.equal(prints.length,92);assert.deepEqual(errors,[]);
-  const report={widths:[360,390,768,1280],grades:6,cases:ids.length,questions:142,printDocuments:prints.length,pages:prints.reduce((n,p)=>n+p.pages,0),offline:true,storageProtection:true,studyCode:true,pageErrors:errors,prints,visualReview:'not performed by this script'};
+  assert.equal(prints.length,108);assert.deepEqual(errors,[]);
+  const report={widths:[360,390,768,1280],grades:6,cases:ids.length,questions:166,printDocuments:prints.length,pages:prints.reduce((n,p)=>n+p.pages,0),offline:true,storageProtection:true,studyCode:true,pageErrors:errors,prints,visualReview:'not performed by this script'};
   console.log(JSON.stringify(report,null,2));fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log('Chromium acceptance and A4 structure checks passed. Output:',output);await context.close();
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

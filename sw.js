@@ -1,8 +1,8 @@
 /* Scope-specific versioned offline shell. No automatic activation over open tabs. */
 const BASE=new URL(self.registration.scope);
 const PREFIX='manabitane-s13-shell:'+BASE.pathname+':';
-const CACHE=PREFIX+'1.0.0-rc.2';
-const ASSETS=['./','./index.html','./style.css','./content.js','./training.js','./choice-lab.js','./long-read.js','./aptitude.js','./info-lab.js','./low-grade.js','./curriculum.js','./engine.js','./reading-aid.js','./print-studio.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE=PREFIX+'1.0.0-rc.3';
+const ASSETS=['./','./index.html','./style.css','./content.js','./training.js','./choice-lab.js','./long-read.js','./aptitude.js','./info-lab.js','./low-grade.js','./middle-grade.js','./curriculum.js','./engine.js','./reading-aid.js','./print-studio.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const URLS=new Set(ASSETS.map(p=>new URL(p,BASE).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...URLS].map(u=>new Request(u,{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

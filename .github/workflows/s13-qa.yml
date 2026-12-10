@@ -24,4 +24,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk poppler-utils
       - name: Chromium, offline, and printable PDF checks
+        env:
+          S13_QA_OUTPUT: ${{ runner.temp }}/s13-qa
         run: node scripts/browser-qa.cjs
+      - name: Keep QA PDFs and report for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s13-print-qa
+          path: ${{ runner.temp }}/s13-qa
+          retention-days: 7
+          if-no-files-found: warn
