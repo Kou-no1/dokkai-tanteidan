@@ -62,6 +62,7 @@ function visualModel(p){
   const focus=storyFocus[p.id]||[];
   return {kind:p.genre==='物語'?'story':'structure',title:p.genre==='物語'?'人物の心情・見方の変化':'文章の組み立てを図で確かめる',note:'本文に基づく整理例です。数字は根拠となるまとまりの番号。気持ちやまとめ方を一つに決めるものではありません。',nodes:p.paragraphs.map((par,i)=>({id:par.id,role:par.role,summary:par.summary,focus:focus[i]||'',ids:par.segmentIds.slice()}))};
  }
+ if(p.pairedTexts&&p.viewpoints)return {kind:'viewpoints',title:'二人の筆者の考えを比べる',...p.viewpoints,note:'本文に基づく整理の一例です。筆者の考えの違いと、根拠から分かる共通点を確かめましょう。'};
  if(p.course!=='aptitude')return null;
  const d=p.sources?.find(x=>x.kind==='table'||x.kind==='bar');if(!d||!Array.isArray(d.rows))return null;
  const rows=d.rows,ids=d.segmentIds,build=(title,columns,values,note)=>({kind:'comparison',title,columns,rows:values.map((cells,i)=>({id:ids[i],cells})),note});
@@ -80,6 +81,12 @@ function visualModel(p){
 function visualExplanation(p,opts={}){
  const m=visualModel(p);if(!m)return '';
  const t=opts.text||esc,number=id=>evidenceNumber(p,id);
+
+ if(m.kind==='viewpoints'){
+  const cell=x=>'<p>'+t(x.text)+'</p><small>根拠 '+x.ids.map(number).join('・')+'番</small>';
+  return '<div class="reading-visual" data-visual-kind="viewpoints"><p class="rv-intro">'+esc(m.title)+'（整理例）</p><div class="rv-viewpoints"><div class="rv-vhead"><strong>文章A</strong><strong>文章B</strong></div>'+m.rows.map(r=>'<div class="rv-vrow"><h4>'+t(r.label)+'</h4><div class="rv-vcells"><div>'+cell(r.a)+'</div><div>'+cell(r.b)+'</div></div></div>').join('')+'</div><div class="rv-synthesis"><div><strong>共通点</strong>'+cell(m.common)+'</div><div><strong>相違点</strong>'+cell(m.difference)+'</div></div><p class="rv-note">'+esc(m.note)+'</p>'+(opts.jump?'<div class="rail">'+opts.jump('d1')+opts.jump('d2')+'</div>':'')+'</div>';
+ }
+
  if(m.nodes){return '<div class="reading-visual" data-visual-kind="'+m.kind+'"><p class="rv-intro">'+esc(m.title)+'（整理例）</p><ol class="rv-flow">'+m.nodes.map((n,i)=>'<li class="rv-node"><span class="rv-index">'+(i+1)+'</span><div class="rv-node-body"><div class="rv-label"><strong>'+t(n.role)+'</strong><span>根拠 '+n.ids.map(number).join('・')+'番</span></div>'+(n.focus?'<p class="rv-focus">'+t(n.focus)+'</p>':'')+'<p>'+t(n.summary)+'</p>'+(opts.jump?opts.jump(n.id):'')+'</div></li>').join('')+'</ol><p class="rv-note">'+esc(m.note)+'</p></div>';}
  return '<div class="reading-visual" data-visual-kind="comparison"><p class="rv-intro">'+esc(m.title)+'</p><div class="rv-table-wrap" tabindex="0" role="region" aria-label="'+esc(m.title)+'"><table class="rv-table"><caption>資料Bの数値から計算した整理例（架空）</caption><thead><tr><th scope="col">根拠</th>'+m.columns.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+m.rows.map(r=>'<tr><th scope="row">'+number(r.id)+'番</th>'+r.cells.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="rv-note">'+esc(m.note)+'</p>'+(opts.jump?opts.jump('d2'):'')+'</div>';
 }

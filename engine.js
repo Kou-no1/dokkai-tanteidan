@@ -448,7 +448,7 @@ const TECHNIQUE_STAGES=[
   }
 ];
 function courseTracks(passages,grade=null,kind='grade'){
- return COURSE_TRACKS.filter(t=>t.kind===kind&&(kind==='exam'||grade===null||t.grade===grade)).map(t=>{const added=passages.filter(p=>p.examExtension&&(t.kind==='grade'?t.stage===3&&p.grade===t.grade:t.id==='exam-long'?p.course==='long-read':t.id==='exam-cross'?p.course==='aptitude':false)).map(p=>p.id),passageIds=[...t.passageIds,...added.filter(id=>!t.passageIds.includes(id))];return {...t,passageIds,items:passageIds.flatMap(id=>{const p=passages.find(p=>p.id===id);return p?p.questions.map(q=>({p,q})):[]})};});
+ return COURSE_TRACKS.filter(t=>t.kind===kind&&(kind==='exam'||grade===null||t.grade===grade)).map(t=>{const added=passages.filter(p=>p.examExtension&&(t.kind==='grade'?t.stage===3&&p.grade===t.grade:t.id==='exam-long'?p.course==='long-read':t.id==='exam-cross'?p.course==='aptitude':t.id==='exam-info'?p.course==='information':false)).map(p=>p.id),passageIds=[...t.passageIds,...added.filter(id=>!t.passageIds.includes(id))];return {...t,passageIds,items:passageIds.flatMap(id=>{const p=passages.find(p=>p.id===id);return p?p.questions.map(q=>({p,q})):[]})};});
 }
 function findCourse(passages,id){return [...courseTracks(passages),...courseTracks(passages,null,'exam')].find(t=>t.id===id)||null;}
 function courseProgress(track,state){
