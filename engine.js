@@ -23,5 +23,43 @@ function normalizeStudyCode(value){return String(value??'').normalize('NFKC').tr
 function resolveStudyCode(passages,value){const id=normalizeStudyCode(value);if(!/^S13-T\d{2}(?:-Q\d+)?$/.test(id))return null;const p=passages.find(p=>p.id===id);if(p)return {type:'passage',id:p.id};const item=indexOf(passages,id);return item?{type:'question',id:item.q.id}:null;}
 function recommend(items,state){const review=new Set(reviewIds(state));return items.find(x=>review.has(x.q.id))||items.find(x=>!latestFor(state,x.q.id))||items[0]||null;}
 
-const api={VERSION,KEY,SKILLS,fresh,evidence,result,sanitize,indexOf,latestFor,reviewIds,stats,inspectBackup,readStorage,writeStorage,normalizeStudyCode,resolveStudyCode,recommend};if(typeof module!=='undefined'&&module.exports)module.exports=api;g.Engine=api;
+
+/* Formative reading profile. Latest recorded attempt per question, no ability rating. */
+function learningStatus(q,a){
+ if(q.mode!=='objective')return a?'ungraded':'ungraded-new';
+ if(!a)return 'new';
+ const answer=a.correct===true,exact=a.evidence==='exact';
+ if(!answer&&!exact)return 'both';
+ if(!exact)return 'evidence';
+ if(!answer)return 'answer';
+ if(a.trapCorrect===false)return 'trap';
+ if(a.hint===true||a.reason==='hint')return 'hint';
+ return 'solid';
+}
+const LEARNING_REVIEW=['both','evidence','answer','trap','hint'];
+function learningProfile(passages,state,grade=null){
+ const latest=new Map();for(const a of state.attempts||[])latest.set(a.qid,a);
+ const entries=passages.filter(p=>grade===null||p.grade===grade).flatMap(p=>p.questions.map(q=>{const attempt=latest.get(q.id)||null;return {p,q,attempt,status:learningStatus(q,attempt)};}));
+ function summarize(es){
+  const obj=es.filter(x=>x.q.mode==='objective'),done=obj.filter(x=>x.attempt),ungraded=es.filter(x=>x.q.mode!=='objective');
+  return {total:es.length,attempted:es.filter(x=>x.attempt).length,objectiveTotal:obj.length,objectiveAttempted:done.length,answers:done.filter(x=>x.attempt.correct===true).length,evidence:done.filter(x=>x.attempt.evidence==='exact').length,independent:done.filter(x=>x.attempt.correct===true&&x.attempt.evidence==='exact'&&x.attempt.hint!==true&&x.attempt.reason!=='hint').length,hints:done.filter(x=>x.attempt.hint===true||x.attempt.reason==='hint').length,review:done.filter(x=>LEARNING_REVIEW.includes(x.status)).length,ungradedTotal:ungraded.length,ungradedAttempted:ungraded.filter(x=>x.attempt).length};
+ }
+ return {grade,entries,overall:summarize(entries),skills:SKILLS.map(skill=>({skill,...summarize(entries.filter(x=>x.q.skill===skill))})).filter(s=>s.total>0)};
+}
+function learningPlan(profile,limit=5){
+ limit=Math.max(0,Math.min(5,Number.isInteger(limit)?limit:5));
+ const all=profile.entries.filter(x=>x.q.mode==='objective'),review=all.filter(x=>LEARNING_REVIEW.includes(x.status)).sort((a,b)=>LEARNING_REVIEW.indexOf(a.status)-LEARNING_REVIEW.indexOf(b.status)),fresh=all.filter(x=>x.status==='new');
+ const selected=[],skills=new Set(),passages=new Set();
+ function pick(pool,n){while(n>0&&selected.length<limit&&pool.length){
+  const i=pool.findIndex(x=>!skills.has(x.q.skill)&&!passages.has(x.p.id)),j=pool.findIndex(x=>!skills.has(x.q.skill)),k=pool.findIndex(x=>!passages.has(x.p.id));
+  const x=pool.splice(i>=0?i:j>=0?j:k>=0?k:0,1)[0];selected.push(x);skills.add(x.q.skill);passages.add(x.p.id);n--;
+ }}
+ // Reserve up to two new problems when both review and new work exist.
+ pick(review,fresh.length?Math.max(0,limit-Math.min(2,fresh.length)):limit);
+ pick(fresh,limit-selected.length);
+ pick(review,limit-selected.length);
+ return selected;
+}
+
+const api={VERSION,KEY,SKILLS,fresh,evidence,result,sanitize,indexOf,latestFor,reviewIds,stats,inspectBackup,readStorage,writeStorage,normalizeStudyCode,resolveStudyCode,recommend,learningStatus,learningProfile,learningPlan};if(typeof module!=='undefined'&&module.exports)module.exports=api;g.Engine=api;
 })(globalThis);
