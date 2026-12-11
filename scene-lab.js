@@ -74,6 +74,43 @@ const feelingTasks=[
 {id:'HF03-Q1',kind:'feeling',prompt:'遥の心情について、会話と行動の両方に合う読み取りはどれ？',options:['委員の仕事に全く関心がなくなり、早く帰りたいだけだ。','下級生の考えを否定し、自分で仕事を続けようと決めた。','役目が終わることへの思いも残りつつ、下級生に託そうとしている。'],correct:2,evidence:['l2','l3','l4'],explain:'ノートをなでる行動から役目への思いがうかがえ、相手に押し出す行動と「任せるね」が引き継ぐ意思を支える。一つの感情だけに決めつけない。'},
 {id:'HF03-Q2',kind:'limit',prompt:'「遥は仕事を辞めるのが寂しかった」と言い切れるか。最も適切な説明は？',options:['ノートをなでた行動は根拠になりうるが、寂しさだけだったとは断定できない。','笑ったので、寂しさは絶対になかった。','下級生の発言から、遥が泣いたことが分かる。'],correct:0,evidence:['l2'],explain:'笑顔とノートをなでる行動には複数の読み方がありうる。本文で支えられる解釈と、断定できない部分を分けて説明しよう。'}]}
 ];
+
+feelingTasks.push(
+{id:'HF04',title:'ふたつの つみき',band:'小1・2',lines:[
+{id:'l1',text:'れんの つみきの とうが くずれました。れんは「もう いやだ」と いいました。'},
+{id:'l2',text:'まいが「いっしょに つくろう」と、つみきを ふたつ わたしました。'},
+{id:'l3',text:'れんは つみきを うけとり、「こんどは おおきいのを したに しよう」と いいました。'},
+{id:'l4',text:'ふたりは また つみきを かさねはじめました。'}],questions:[
+{id:'HF04-Q1',kind:'feeling',prompt:'れんの きもちは、どう かわったと かんがえられる？',options:['やめたい きもちから、もう 一ど やってみようという きもちに なった。','さいしょから ずっと たのしかった。','まいと つくるのが いやに なった。'],correct:0,evidence:['l1','l3'],explain:'「もう いやだ」と「こんどは」という ことばを くらべると、もう 一ど ためそうと する きもちが よめるね。'},
+{id:'HF04-Q2',kind:'reason',prompt:'れんが もう 一ど つくろうと する きっかけに なった ことは？',options:['とうが さいしょから できていた。','まいが いっしょに つくろうと つみきを わたした。','つみきが ぜんぶ なくなった。'],correct:1,evidence:['l2','l3'],explain:'まいの ことばと つみきを わたす こうどうの あと、れんは つくりかたを かんがえはじめたね。'}]},
+{id:'HF05',title:'窓の外の空',band:'小3・4',lines:[
+{id:'l1',text:'遠足の日、健は窓を流れる雨のしずくを見て、「外でお弁当を食べたかったな」と言った。'},
+{id:'l2',text:'先生は、屋内でできる宝探しを用意したと伝えた。'},
+{id:'l3',text:'健は地図を広げ、「この印はどこだろう」と友達を呼んだ。'},
+{id:'l4',text:'帰りに空が明るくなると、健は「次は外でもやりたいな」と話した。'}],questions:[
+{id:'HF05-Q1',kind:'feeling',prompt:'健の気持ちの変化について、本文に最も合う説明は？',options:['雨を見て初めから宝探しを楽しみにしていた。','遠足ができず残念に思ったまま、何もしなかった。','外での活動ができず残念だったが、屋内の活動にも興味を持った。'],correct:2,evidence:['l1','l3'],explain:'雨の情景と「食べたかったな」は残念な思いを示す。地図を広げて友達を呼ぶ行動から、別の活動への興味が読み取れる。'},
+{id:'HF05-Q2',kind:'limit',prompt:'最後の空の描写だけで、健の気持ちについて何が言える？',options:['空が明るいので、健の残念な気持ちは全て消えたと断定できる。','空の変化は分かるが、健の気持ちを読むには会話や行動も確かめる必要がある。','空が明るくなったので、健は友達を嫌いになった。'],correct:1,evidence:['l4'],explain:'情景は心情の手がかりになることがあるが、天気と心情は必ず一致しない。健の言葉や行動も合わせて考えよう。'}]},
+{id:'HF06',title:'二人の展示係',band:'小5・6',lines:[
+{id:'l1',text:'展示の準備で、美咲は自分の描いた案を黒板に貼った。'},
+{id:'l2',text:'亮が別の案を出すと、美咲は「そっちもいいね」と言いながら、すぐには自分の紙を外さなかった。'},
+{id:'l3',text:'亮は「どちらかだけじゃなく、組み合わせない？」と、二枚の案の共通点に丸をつけた。'},
+{id:'l4',text:'美咲は自分の案を亮の案の横に移し、「この部分なら一緒に使えそう」と書き加えた。'}],questions:[
+{id:'HF06-Q1',kind:'feeling',prompt:'美咲の心情と考え方の変化を説明するなら、どれが最も適切か。',options:['自分の案にも思いがありながら、亮の提案を取り入れて一緒に考えようとしている。','自分の案を完全に否定し、亮の案だけに決めた。','亮と話すことを拒み、自分の案だけを通そうとしている。'],correct:0,evidence:['l2','l3','l4'],explain:'紙を外さない行動には自分の案への思いがうかがえる。亮の提案の後、案を並べて書き加える行動から共同で考える姿勢が読める。'},
+{id:'HF06-Q2',kind:'limit',prompt:'亮が二枚の案を組み合わせようとした理由について、本文に最も合う考えは？',options:['美咲の案が全て間違いだと思っていたと断定できる。','美咲が悲しんで泣いたためだと分かる。','両方を生かす提案をしたことは分かるが、内心の動機の全ては書かれていない。'],correct:2,evidence:['l3'],explain:'亮が言ったこととしたことは本文にある。なぜそう提案したのかについて、書かれていない気持ちまで決めつけないようにしよう。'}]}
+);
+const feelingBands=['小1・2','小3・4','小5・6'];
+feelingTasks.sort((a,b)=>feelingBands.indexOf(a.band)-feelingBands.indexOf(b.band));
+const writingPrompts={
+ 'HF01-Q1':{min:20,max:40,prompt:'はじめと おわりの ことばを つかい、きもちの かわりかたを かこう。',sample:'うまくいえるか心配だったが、「できた！」と言い、うれしくなった。',checks:['はじめの気持ちを書いた','おわりの言葉を手がかりにした']},
+ 'HF04-Q1':{min:20,max:40,prompt:'れんの はじめと あとの ことばを つかって かこう。',sample:'「もういやだ」と言ったれんは、こんどはもう一度作ろうと思った。',checks:['はじめの言葉を使った','あとの気持ちを書いた']},
+ 'HF02-Q1':{min:40,max:70,prompt:'初めの様子・春の行動・直人の言葉や行動をつなげて説明しよう。',sample:'色えんぴつが見つからず困っていた直人は、春が貸してくれたことで安心し、「助かったよ」と言って絵をかき始めた。',checks:['初めの困った様子を書いた','春の行動と直人の変化をつないだ']},
+ 'HF05-Q1':{min:40,max:70,prompt:'雨を見たときと宝探しを始めるときの様子から、気持ちの変化を説明しよう。',sample:'健は雨で外のお弁当を楽しめず残念に思ったが、宝探しの地図を広げ、友達を呼ぶほど屋内の活動にも興味を持った。',checks:['雨の情景と発言に注目した','地図を広げた行動と気持ちをつないだ']},
+ 'HF03-Q1':{min:60,max:100,prompt:'遥の言葉と行動を根拠に、引き継ぎへの複雑な気持ちを説明しよう。',sample:'遥はノートの角を何度もなでており、役目への思いが残っていると考えられる。一方で、相手の前へノートを押し出し「任せるね」と言い、下級生に仕事を託そうとしている。',checks:['ノートをなでた行動に触れた','引き継ぐ言葉や行動を根拠にした','一つの気持ちに断定しなかった']},
+ 'HF06-Q1':{min:60,max:100,prompt:'美咲の行動の前後と亮の提案を結び付け、考え方の変化を説明しよう。',sample:'美咲は自分の案をすぐには外さず、自分の案にも思いがあると考えられる。しかし亮が二枚の共通点を示すと、案を横に並べて書き加え、相手の考えも取り入れて共同で考えようとしている。',checks:['初めの行動を根拠にした','亮の提案と美咲の変化をつないだ','本文にない気持ちを断定しなかった']}
+};
+function feelingWriting(id){return writingPrompts[id]||null;}
+function feelingCount(value){return Array.from(String(value??'').replace(/\s/gu,'')).length;}
+
 const bridgeCatalog=[...bridgeTasks,...feelingTasks];
 
 const bridgeLabels={reason:'わけ',feeling:'きもちの かわりかた',sequence:'じゅんばん',limit:'文から わかる はんい'};
@@ -97,5 +134,5 @@ function bridgePaper(id,kind='problem'){
  return h+'<p class="fp-footer">'+code+' ｜ アプリの教材ID検索で同じ文を練習できます。独自教材・教員レビュー前。</p></article>';
 }
 
-const api={schemaVersion:1,bridgeTasks,feelingTasks,bridgeCatalog,bridgeLabels,bridgeFind,bridgeEvaluate,bridgePaper,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
+const api={schemaVersion:1,bridgeTasks,feelingTasks,feelingBands,feelingWriting,feelingCount,bridgeCatalog,bridgeLabels,bridgeFind,bridgeEvaluate,bridgePaper,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
 })(globalThis);
