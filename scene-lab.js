@@ -11,10 +11,21 @@ const regions={'SC01-Q1':{x:8,y:23,w:33,h:69,label:'かさを さして ある�
 function evidenceRegion(id){return regions[id]||null;}
 function decodePart(source,index,total=11){const prefix='/* SC01 original PNG data, part '+(index+1)+'/'+total+' */\n(globalThis.SceneImageParts??=[])['+index+']=';if(typeof source!=='string'||!source.startsWith(prefix)||!source.endsWith(';\n'))throw Error('Invalid scene part '+index);const data=JSON.parse(source.slice(prefix.length,-2));if(typeof data!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(data)||data.length!==(index===10?346056:400000))throw Error('Invalid scene bytes '+index);return data;}
 async function loadBase64(id,fetcher){const m=assetManifest[id];if(!m||typeof fetcher!=='function')throw Error('Scene image unavailable');const data=(await Promise.all(m.parts.map(async(path,i)=>{const r=await fetcher(path);if(!r.ok)throw Error('Image part unavailable '+path);return decodePart(await r.text(),i,m.parts.length);}))).join('');if(data.length!==m.base64Length||!data.startsWith('iVBORw0KGgo'))throw Error('Incomplete PNG');return data;}
+/* Bounded parallel decode, with no full concatenated Base64 intermediate. */
+async function loadBytes(id,fetcher,decode=g.atob,subtle=g.crypto?.subtle){
+ const m=assetManifest[id],s=find(id);if(!m||!s||typeof fetcher!=='function'||typeof decode!=='function')throw Error('Scene image unavailable');
+ const bytes=new Uint8Array(m.bytes);let next=0;
+ async function worker(){while(next<m.parts.length){const i=next++,r=await fetcher(m.parts[i]);if(!r.ok)throw Error('Image part unavailable '+m.parts[i]);const part=decode(decodePart(await r.text(),i,m.parts.length)),offset=i*300000,expected=Math.min(300000,m.bytes-offset);if(part.length!==expected)throw Error('Image part size mismatch');for(let j=0;j<part.length;j++)bytes[offset+j]=part.charCodeAt(j);}}
+ await Promise.all(Array.from({length:Math.min(3,m.parts.length)},worker));
+ const signature=[137,80,78,71,13,10,26,10],view=new DataView(bytes.buffer);if(!signature.every((v,i)=>bytes[i]===v)||view.getUint32(12)!==0x49484452||view.getUint32(16)!==s.width||view.getUint32(20)!==s.height)throw Error('Invalid PNG dimensions or header');
+ if(subtle){const hash=Array.from(new Uint8Array(await subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');if(hash!==m.sha256)throw Error('Scene image integrity mismatch');}
+ return bytes;
+}
 const imageCache=new Map();
-function loadImage(id){if(imageCache.has(id))return imageCache.get(id);const task=loadBase64(id,p=>g.fetch(p)).then(data=>{const bytes=Uint8Array.from(g.atob(data),c=>c.charCodeAt(0));const m=assetManifest[id];if(bytes.length!==m.bytes)throw Error('Image size mismatch');return g.URL.createObjectURL(new g.Blob([bytes],{type:'image/png'}));}).catch(e=>{imageCache.delete(id);throw e;});imageCache.set(id,task);return task;}
+function loadImage(id){if(imageCache.has(id))return imageCache.get(id);const controller=typeof g.AbortController==='function'?new g.AbortController():null;let timer;const loading=loadBytes(id,p=>g.fetch(p,controller?{signal:controller.signal}:{}));const timeout=new Promise((_,reject)=>{timer=g.setTimeout(()=>{controller?.abort();reject(Error('Scene image load timeout'));},15000);});const task=Promise.race([loading,timeout]).then(bytes=>g.URL.createObjectURL(new g.Blob([bytes],{type:'image/png'}))).catch(e=>{controller?.abort();imageCache.delete(id);throw e;}).finally(()=>g.clearTimeout(timer));imageCache.set(id,task);return task;}
+function discardImage(id,url){if(!imageCache.has(id)||!url)return;imageCache.delete(id);g.URL.revokeObjectURL(url);}
 function find(id){return tasks.find(x=>x.id===id)||null;}
 function evaluate(q,picked){if(!q||!Number.isInteger(picked)||picked<0||picked>=q.options.length)return null;return {answer:picked===q.correct,kind:q.kind};}
 function sourceText(s){return s.description.map((t,i)=>(i+1)+'。'+t).join(' ');}
-const api={schemaVersion:1,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
+const api={schemaVersion:1,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
 })(globalThis);

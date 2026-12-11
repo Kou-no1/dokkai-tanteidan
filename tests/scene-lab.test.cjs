@@ -4,3 +4,13 @@ test('the reason for the person standing under the roof is not asserted as a fac
 
 test('original image reassembles losslessly and has exact PNG dimensions and SHA256',async()=>{const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),m=D.assetManifest.SC01;assert.equal(m.parts.length,11);const b64=await D.loadBase64('SC01',async name=>({ok:true,text:async()=>fs.readFileSync(path.join(__dirname,'..',name),'utf8')}));const raw=Buffer.from(b64,'base64');assert.equal(raw.length,m.bytes);assert.equal(raw.readUInt32BE(16),1536);assert.equal(raw.readUInt32BE(20),1024);assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),m.sha256);await assert.rejects(D.loadBase64('SC01',async()=>({ok:false})));await assert.rejects(D.loadBase64('SC01',async()=>({ok:true,text:async()=>''})));});
 test('post-answer image evidence regions match all three questions and are within the original frame',()=>{for(const q of D.find('SC01').questions){const r=D.evidenceRegion(q.id);assert(r.label&&r.x>=0&&r.y>=0&&r.w>0&&r.h>0&&r.x+r.w<=100&&r.y+r.h<=100);}assert.equal(D.evidenceRegion('bad'),null);});
+
+test('bounded binary decoding preserves original PNG and rejects a corrupted part',async()=>{
+ const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto'),m=D.assetManifest.SC01;
+ let active=0,peak=0;const fetcher=async name=>{active++;peak=Math.max(peak,active);const data=await fs.readFile(path.join(__dirname,'..',name),'utf8');active--;return {ok:true,text:async()=>data};};
+ const bytes=await D.loadBytes('SC01',fetcher,atob,crypto.webcrypto.subtle);
+ assert.equal(bytes.length,m.bytes);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),m.sha256);assert(peak>=1&&peak<=3);
+ const corrupted=async name=>{const r=await fetcher(name),data=await r.text();if(!name.endsWith('02.js'))return {ok:true,text:async()=>data};const pos=data.indexOf('="')+2;assert(pos>=2);return {ok:true,text:async()=>data.slice(0,pos)+(data[pos]==='A'?'B':'A')+data.slice(pos+1)};};
+ await assert.rejects(D.loadBytes('SC01',corrupted,atob,crypto.webcrypto.subtle),/integrity mismatch/);
+ await assert.rejects(D.loadBytes('SC01',async()=>({ok:false}),atob,crypto.webcrypto.subtle),/unavailable/);
+});
