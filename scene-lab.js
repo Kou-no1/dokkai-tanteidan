@@ -27,5 +27,35 @@ function discardImage(id,url){if(!imageCache.has(id)||!url)return;imageCache.del
 function find(id){return tasks.find(x=>x.id===id)||null;}
 function evaluate(q,picked){if(!q||!Number.isInteger(picked)||picked<0||picked>=q.options.length)return null;return {answer:picked===q.correct,kind:q.kind};}
 function sourceText(s){return s.description.map((t,i)=>(i+1)+'。'+t).join(' ');}
-const api={schemaVersion:1,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
+
+/* Independent fictional captions for the same setting: the text, not the
+   illustration, supplies new information. IDs and core questions stay stable. */
+const bridgeTasks=[
+ {id:'SB01',title:'まって いた わけ',sceneId:'SC01',lines:[
+ {id:'l1',text:'あめの 日、ゆいは がっこうの げんかんで まって いました。'},
+ {id:'l2',text:'ゆいは、かさを いえに わすれて しまいました。'},
+ {id:'l3',text:'むかえに 来る おうちの 人を、やねの したで まって いました。'}],questions:[
+ {id:'SB01-Q1',kind:'reason',prompt:'ゆいは、なぜ やねの したで まって いたの？',options:['かさを わすれ、おうちの 人の むかえを まつため。','そとで あそぶ じゅんびを するため。','ともだちと かさを くらべるため。'],correct:0,evidence:['l2','l3'],explain:'２ばんの 文は、かさを わすれたこと。３ばんの 文は、むかえを まって いること。ふたつを つなぐと、まって いた わけが わかるね。'},
+ {id:'SB01-Q2',kind:'limit',prompt:'ゆいの おうちの 人は、もう 来て いるの？',options:['もう 来て いると かいて ある。','まだ 来て いないと はっきり かいて ある。','まって いることは わかるが、そのあと 来たかは わからない。'],correct:2,evidence:['l3'],explain:'３ばんには、まって いたことだけが かいて あるね。そのあと どう なったかは、この 文では わからないよ。'}]},
+ {id:'SB02',title:'ほっと した わけ',sceneId:'SC01',lines:[
+ {id:'l1',text:'あめの 日、ゆいは げんかんで ともだちを まって いました。'},
+ {id:'l2',text:'ともだちが 来ないので、ゆいは しんぱいに なりました。'},
+ {id:'l3',text:'かさを さした ともだちが 来るのを 見つけて、ゆいは ほっと しました。'}],questions:[
+ {id:'SB02-Q1',kind:'feeling',prompt:'ゆいの きもちは、どのように かわったの？',options:['ほっと した → しんぱいに なった。','しんぱいに なった → ほっと した。','ずっと しんぱいな ままだった。'],correct:1,evidence:['l2','l3'],explain:'２ばんで しんぱいに なり、３ばんで ともだちを 見つけて ほっと したね。きもちの まえと あとを くらべよう。'},
+ {id:'SB02-Q2',kind:'reason',prompt:'ゆいが ほっと した いちばん ちょくせつの わけは？',options:['あめが やんだから。','かさを かって もらったから。','まって いた ともだちが 来るのを 見つけたから。'],correct:2,evidence:['l3'],explain:'３ばんに「ともだちが 来るのを 見つけて」と あるよ。えだけでなく、文の ことばが きもちの わけを おしえて くれるね。'}]},
+ {id:'SB03',title:'あめが やんだ あと',sceneId:'SC01',lines:[
+ {id:'l1',text:'はじめ、あめが ふって いたので、ゆいは やねの したに いました。'},
+ {id:'l2',text:'しばらく すると、あめが やみました。'},
+ {id:'l3',text:'そのあと、ゆいは みずたまりを よけて、いえへ むかいました。'}],questions:[
+ {id:'SB03-Q1',kind:'sequence',prompt:'ゆいが いえへ むかう まえに、おきた ことは？',options:['あめが やんだ。','いえに ついた。','もう 一ど あめが ふった。'],correct:0,evidence:['l2','l3'],explain:'２ばんで あめが やみ、３ばんの「そのあと」で いえへ むかったことが わかるよ。じゅんばんの ことばが てがかりだね。'},
+ {id:'SB03-Q2',kind:'limit',prompt:'ゆいが いえに ついたか、文から わかる？',options:['ついたと かいて ある。','いえへ むかったことは わかるが、ついたかは わからない。','いえへ むかわなかったと わかる。'],correct:1,evidence:['l3'],explain:'３ばんの「いえへ むかいました」は、いえへ 行く ところだね。ついたことまでは かいて いないよ。'}]}
+];
+const bridgeLabels={reason:'わけ',feeling:'きもちの かわりかた',sequence:'じゅんばん',limit:'文から わかる はんい'};
+function bridgeFind(id){return bridgeTasks.find(t=>t.id===id)||null;}
+function bridgeEvaluate(t,q,selected,picked){
+ if(!t||!q||!t.questions.includes(q)||!Array.isArray(selected)||!Number.isInteger(picked)||picked<0||picked>=q.options.length||!selected.length||new Set(selected).size!==selected.length||!selected.every(id=>t.lines.some(l=>l.id===id)))return null;
+ const covered=q.evidence.every(id=>selected.includes(id));return {answer:picked===q.correct,evidence:{covered,exact:covered&&selected.length===q.evidence.length}};
+}
+
+const api={schemaVersion:1,bridgeTasks,bridgeLabels,bridgeFind,bridgeEvaluate,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
 })(globalThis);

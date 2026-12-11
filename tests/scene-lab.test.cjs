@@ -14,3 +14,14 @@ test('bounded binary decoding preserves original PNG and rejects a corrupted par
  await assert.rejects(D.loadBytes('SC01',corrupted,atob,crypto.webcrypto.subtle),/integrity mismatch/);
  await assert.rejects(D.loadBytes('SC01',async()=>({ok:false}),atob,crypto.webcrypto.subtle),/unavailable/);
 });
+
+test('same-setting story bridge has three independent texts and six valid questions with unique IDs',()=>{
+ assert.equal(D.bridgeTasks.length,3);assert.equal(D.bridgeFind('bad'),null);const ids=new Set(),kinds=new Set();
+ for(const t of D.bridgeTasks){assert.equal(D.bridgeFind(t.id),t);assert(D.find(t.sceneId));assert.equal(t.lines.length,3);assert.equal(t.questions.length,2);assert(!ids.has(t.id));ids.add(t.id);
+ for(const q of t.questions){assert(!ids.has(q.id));ids.add(q.id);kinds.add(q.kind);assert.equal(new Set(q.options).size,3);assert(q.evidence.length&&q.evidence.every(id=>t.lines.some(l=>l.id===id)));assert(D.bridgeLabels[q.kind]);assert(q.explain);assert.deepEqual(D.bridgeEvaluate(t,q,q.evidence,q.correct),{answer:true,evidence:{covered:true,exact:true}});assert.equal(D.bridgeEvaluate(t,q,q.evidence,(q.correct+1)%3).answer,false);assert.equal(D.bridgeEvaluate(t,q,[],q.correct),null);assert.equal(D.bridgeEvaluate(t,q,['bad'],q.correct),null);assert.equal(D.bridgeEvaluate(t,q,[q.evidence[0],q.evidence[0]],q.correct),null);assert.equal(D.bridgeEvaluate(t,q,q.evidence,-1),null);
+ const extra=t.lines.find(l=>!q.evidence.includes(l.id)).id;assert.deepEqual(D.bridgeEvaluate(t,q,[...q.evidence,extra],q.correct).evidence,{covered:true,exact:false});assert.deepEqual(D.bridgeEvaluate(t,q,[extra],q.correct).evidence,{covered:false,exact:false});}}
+ assert.deepEqual([...kinds].sort(),['feeling','limit','reason','sequence']);
+});
+test('same illustration does not determine motives, feelings or subsequent events',()=>{
+ const [a,b,c]=D.bridgeTasks;assert.equal(a.sceneId,b.sceneId);assert.equal(b.sceneId,c.sceneId);assert(a.lines[1].text.includes('わすれて'));assert(b.lines[0].text.includes('ともだち'));assert(b.questions[0].options[b.questions[0].correct].includes('しんぱいに なった → ほっと'));assert(c.lines[2].text.includes('むかいました'));assert(c.questions[1].options[c.questions[1].correct].includes('ついたかは わからない'));assert.equal(D.bridgeEvaluate(a,b.questions[0],['l2','l3'],1),null);
+});

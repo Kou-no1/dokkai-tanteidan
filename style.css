@@ -138,3 +138,6 @@ body.print-studio .wlp-paper .wlp-header{display:block!important;position:static
 
 /* Original image requested only when opening scene; evidence mark after feedback. */
 .sc-image-wrap{position:relative;line-height:0}.sc-evidence-mark{position:absolute;border:3px dashed #fff;outline:2px solid #182b39;outline-offset:1px;box-sizing:border-box;border-radius:8px;pointer-events:none}.sc-loading{padding:1rem;border:1px dashed currentColor;border-radius:8px}
+
+/* Scene-to-story bridge: text clues are independent of the setting illustration. */
+.sb-setting .sc-figure{max-width:540px}.sb-evidence-label{display:block;font-size:.8em;font-weight:700;margin-top:.15rem}.sb-lines button{width:100%}.sb-setting p,.sb-result p{overflow-wrap:anywhere}
