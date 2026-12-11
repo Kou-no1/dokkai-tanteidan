@@ -218,5 +218,34 @@ function resolve(passages,id){const task=find(id),p=task&&passages.find(p=>p.id=
 function place(t,slots,slot,card){if(!t?.cards||!Array.isArray(slots)||slots.length!==2||!Number.isInteger(slot)||slot<0||slot>1||!Number.isInteger(card)||card<0||card>=t.cards.length)return null;if(slots.some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>=t.cards.length)))return null;const next=slots.map(v=>v===card?null:v);next[slot]=card;return next;}
 function evaluate(t,slots,picked){if(!t?.cards||!Array.isArray(slots)||slots.length!==2||new Set(slots).size!==2||slots.some(v=>!Number.isInteger(v)||v<0||v>=t.cards.length)||!Number.isInteger(picked)||picked<0||picked>=t.options.length)return null;const matches=t.answer.map((v,i)=>v===slots[i]);return {matches,linked:matches.every(Boolean),answer:picked===t.correct};}
 function revise(t,picked){return t&&!t.cards&&Number.isInteger(picked)&&picked>=0&&picked<t.options.length?{answer:picked===t.correct}:null;}
-const api={pairs,revisions,catalog,find,resolve,place,evaluate,revise};if(typeof module==='object'&&module.exports)module.exports=api;g.LiteraryLab=api;
+
+/* Print extracts are literal quotations, with paragraph numbers. They provide
+   sufficient context for the shorter exercises without reproducing a whole novel. */
+const excerpts={
+ LT01:[['s2','同じ班で木琴を担当する律は、楽譜を四つに折って持っていた。'],['s6','律の印は、音を速くそろえるためのものばかりではなかった。']],
+ LT02:[['s2','うん。最後だけじゃなくて、その前もね'],['s8','三人の数え始める目印が少しずつ違っていたのである。'],['s8','最後の音を出す直前には互いの動きを見られるようにした。'],['s9','最後だけじゃなくて、その前もね']],
+ LT03:[['s6','右側は、直樹に向こう岸から描いてほしかったんだ。ぼくの絵とつなげたくて。']],
+ LT04:[['s11','直樹は、橋のまん中で見つけたものを、次の絵に残そうと思った。'],['s12','直樹は、少しさびしかった。それでも、その違いを話せることは、悪くないと思った。']],
+ LR01:[['s5','ここから先、みんなの音が大きくなると、自分がいつ入ればいいのか分からなくなるんだ。'],['s5','ぼくの手が上がったら、悠も出番だよ。'],['s6','悠がほかの音を目印にできる場所や、手の動きを見られる場所にも付けてあった。'],['s6','千夏がずっと自分の楽譜だけを見ていた間、律は悠の様子を確かめていたのだ。'],['s7','最後の休み、三人で同じように数えられているかな。'],['s7','今度は、自分の数え方を先に言わず、二人に尋ねた。']],
+ LR02:[['s1','六年生の直樹と凪は、放課後にそこへ寄り、交代で川の絵をかくことがあった。'],['s8','見る場所が違えば、見えるものも違うのだ。'],['s9','二つの絵は継ぎ目のところで少しずれていた。'],['s9','それでも、直樹には、どちらかの絵を消して合わせるよりも、二人の見え方が残っている方がいいように思えた。'],['s11','直樹は、橋のまん中で見つけたものを、次の絵に残そうと思った。'],['s12','直樹は、少しさびしかった。それでも、その違いを話せることは、悪くないと思った。']]
+};
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const count=value=>Array.from(String(value??'').replace(/\s/gu,'')).length;
+function extract(passages,id){const d=resolve(passages,id);if(!d)return null;const rows=excerpts[id];if(!rows||!rows.every(([sid,quote])=>d.p.segments.some(s=>s.id===sid&&s.text.includes(quote))))return null;return rows.map(([sid,quote])=>({sid,quote}));}
+function paper(passages,id,kind='problem'){const d=resolve(passages,id),rows=extract(passages,id);if(!d||!rows||!['problem','answer'].includes(kind))return '';const {task:t,p,q}=d,e=escape,ans=kind==='answer',pair=!!t.cards,code='S13-'+id,letter=i=>String.fromCharCode(65+i),number=s=>e(s.slice(1));
+ let h='<article class="fp-paper lit-paper" data-lit-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　物語のてがかり研究室</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ 小'+p.grade+' ｜ '+e(t.type)+' ｜ '+(ans?'解答・解説':'問題用紙')+'</p></div>';
+ if(!ans)h+='<p class="fp-name">日付：＿＿月＿＿日　名前：＿＿＿＿＿＿＿＿</p>';
+ h+='<p><strong>出典（独自制作）</strong>　'+e(p.title)+'　'+e(p.id)+'</p><h2>本文の手がかり（抜粋）</h2><div class="lit-paper-extract">'+rows.map(r=>'<p data-lit-excerpt="'+r.sid+'"><b>'+number(r.sid)+'番</b>　'+e(r.quote)+'</p>').join('')+'</div><p class="fp-small">必要に応じて元の物語の全文も読もう。</p><h2>問い</h2><p>'+e(t.prompt)+'</p>';
+ if(pair){h+='<h2>文カード</h2><div class="lit-paper-cards">'+t.cards.map(([sid,quote],i)=>'<div class="lit-paper-card" data-lit-card="'+i+'"><strong>'+letter(i)+' ｜ '+number(sid)+'番</strong><p>'+e(quote)+'</p></div>').join('')+'</div><div class="lit-paper-slots">'+t.labels.map((label,i)=>'<div><strong>'+e(label)+'</strong><p>'+(ans?'<span data-lit-answer="slot">'+letter(t.answer[i])+'（'+number(t.cards[t.answer[i]][0])+'番）</span>':'カード：＿＿＿')+'</p></div>').join('<span aria-hidden="true">↔</span>')+'</div>';}
+ else h+='<p><strong>もとの問い：</strong> '+e(q.prompt)+'</p><div class="lit-paper-original"><strong>改善前の記述例</strong><p>'+e(t.bad)+'</p></div>';
+ h+='<h2>'+(pair?'読み取ったこと':'改善方法')+'</h2>';
+ if(ans)h+='<p data-lit-answer="choice"><strong>'+letter(t.correct)+'</strong>　'+e(t.options[t.correct])+'</p><p class="lit-paper-explanation">'+e(t.explain)+'</p>';
+ else h+='<div class="lit-paper-options">'+t.options.map((o,i)=>'<p><b>'+letter(i)+'</b>　'+e(o)+'</p>').join('')+'</div><p>選んだ答え：＿＿＿</p>';
+ if(!pair){const w=q.rubric;if(ans)h+='<h2>書き直した例（'+count(w.sample)+'字）</h2><p data-lit-answer="sample">'+e(w.sample)+'</p><h2>見直しの観点</h2><ul class="lit-paper-checks">'+w.criteria.map(c=>'<li>'+e(c)+'</li>').join('')+'</ul>';else h+='<h2>自分で書き直す（'+w.min+'〜'+w.max+'字）</h2><div class="lit-paper-grid" style="--lit-cols:20">'+Array.from({length:w.max},(_,i)=>'<span class="lit-paper-cell"'+((i+1)%20===0?' data-count="'+(i+1)+'"':'')+'></span>').join('')+'</div>';}
+ else if(!ans)h+='<h2>なぜそう考えた？</h2><div class="lit-paper-line"></div><div class="lit-paper-line"></div>';
+ if(ans)h+='<p class="fp-small">解釈・記述は一例です。本文の根拠と設問の条件を満たす別の表現も認めましょう。</p>';
+ return h+'<p class="fp-footer">'+code+' ｜ アプリの教材ID検索で復習。第三者教材レビュー前。</p></article>';
+}
+
+const api={pairs,revisions,catalog,find,resolve,place,evaluate,revise,extract,count,paper};if(typeof module==='object'&&module.exports)module.exports=api;g.LiteraryLab=api;
 })(globalThis);
