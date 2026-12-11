@@ -111,9 +111,45 @@ const writingPrompts={
 function feelingWriting(id){return writingPrompts[id]||null;}
 function feelingCount(value){return Array.from(String(value??'').replace(/\s/gu,'')).length;}
 
-const bridgeCatalog=[...bridgeTasks,...feelingTasks];
 
-const bridgeLabels={reason:'わけ',feeling:'きもちの かわりかた',sequence:'じゅんばん',limit:'文から わかる はんい'};
+/* Two accounts of one event. The speakers' observations, intentions and
+   interpretations are deliberately distinguishable. */
+const perspectiveTasks=[
+{id:'PC01',title:'げんかんの かさ',band:'小1・2',views:[{id:'A',label:'あおいの おはなし'},{id:'B',label:'えまの おはなし'}],lines:[
+{id:'l1',view:'A',text:'かえりに、ぼくは げんかんで かさを さがしていた。'},
+{id:'l2',view:'A',text:'えまが かさを さしだしたので、ぼくは かして くれると おもった。'},
+{id:'l3',view:'B',text:'げんかんで、わたしは あおいに かさを さしだした。'},
+{id:'l4',view:'B',text:'あおいの かさに にていたので、あおいの ものか たしかめたかった。'}],questions:[
+{id:'PC01-Q1',kind:'perspective',prompt:'ふたりは、かさを さしだした ことを どう かんがえていた？',options:['ふたりとも かさを かす つもりだった。','あおいは かりられると おもい、えまは だれの かさか たしかめたかった。','えまは かさを すてる つもりだった。'],correct:1,evidence:['l2','l4'],explain:'２ばんは あおいの おもい、４ばんは えまが したかった こと。おなじ こうどうでも、ふたりの かんがえは ちがうね。'},
+{id:'PC01-Q2',kind:'limit',prompt:'この かさが だれの ものか、もう わかる？',options:['あおいの ものだと きまった。','えまの ものだと きまった。','まだ だれの ものか きめられない。'],correct:2,evidence:['l2','l4'],explain:'あおいは かして くれると おもい、えまは にていると おもっただけ。だれの かさかを たしかめた けっかは かいていないよ。'}]},
+{id:'PC02',title:'はずされた絵',band:'小3・4',views:[{id:'A',label:'美香から見た出来事'},{id:'B',label:'真一から見た出来事'}],lines:[
+{id:'l1',view:'A',text:'昼休み、わたしの絵が掲示板から外され、机の上に置かれていた。'},
+{id:'l2',view:'A',text:'真一が外したと聞き、わたしの絵が気に入らなかったのかなと思った。'},
+{id:'l3',view:'B',text:'掲示板の絵の角がはがれかけていたので、ぼくは絵を外して机の上に置いた。'},
+{id:'l4',view:'B',text:'紙が破れないように、貼り直すためのテープを取りに行った。'}],questions:[
+{id:'PC02-Q1',kind:'perspective',prompt:'絵を外したことについて、二人の考えの違いは？',options:['美香は絵を嫌われたかもしれないと思い、真一は紙を守って貼り直そうとした。','二人とも絵を捨てようとした。','美香は貼り直そうと考え、真一は絵を嫌っていた。'],correct:0,evidence:['l2','l3','l4'],explain:'美香の推測は２ばん。真一の見た状況と目的は３・４ばん。相手の行動を見て思ったことと、本人が説明した目的を区別しよう。'},
+{id:'PC02-Q2',kind:'common',prompt:'二人の話から共通して確認できる出来事は？',options:['絵が嫌いだった。','絵が破れてしまった。','絵が掲示板から外され、机の上に置かれた。'],correct:2,evidence:['l1','l3'],explain:'１ばんと３ばんには、絵を外して机に置いたという共通する出来事がある。嫌われたという考えや、紙が破れたという内容は共通する事実ではない。'}]},
+{id:'PC03',title:'新聞の最後の欄',band:'小5・6',views:[{id:'A',label:'遥の考え'},{id:'B',label:'湊の考え'}],lines:[
+{id:'l1',view:'A',text:'新聞の最後の欄に、私は写真を入れる案を出した。'},
+{id:'l2',view:'A',text:'活動の様子が一目で伝わり、読む人に興味を持ってもらえると思ったからだ。'},
+{id:'l3',view:'B',text:'新聞の最後の欄を決める話し合いで、写真を載せる案を聞いた。'},
+{id:'l4',view:'B',text:'私は、写真だけでは活動の理由が伝わりにくいと考え、取材で聞いた言葉を載せる案を出した。'}],questions:[
+{id:'PC03-Q1',kind:'perspective',prompt:'二人の案と、それぞれが重視することの組み合わせは？',options:['遥は理由の説明を重視し、湊は一目で見て分かることだけを重視する。','遥は写真で様子を伝えること、湊は取材の言葉で活動の理由を伝えることを重視する。','二人とも理由を伝える必要はないと考える。'],correct:1,evidence:['l1','l2','l4'],explain:'１・２ばんの遥は写真の伝わりやすさ、４ばんの湊は言葉による理由の説明を重視している。違う案でも、読み手への伝え方について考えている。'},
+{id:'PC03-Q2',kind:'common',prompt:'二人の考えの共通点として最も適切なものは？',options:['活動について読者に伝わる新聞にしたい。','写真を必ず使わなければならない。','取材した言葉は必要ない。'],correct:0,evidence:['l2','l4'],explain:'２ばんでは活動の様子が伝わること、４ばんでは活動の理由が伝わることを考えている。重視する点は違っても、読者に活動を伝えるという目的は共通している。'}]}
+];
+Object.assign(writingPrompts,{
+ 'PC01-Q1':{min:20,max:40,prompt:'あおいと えまの かんがえの ちがいを かこう。',sample:'あおいはかしてくれると思い、えまはだれのかさかたしかめたかった。',checks:['あおいが思ったことを書いた','えまがしたかったことを区別した']},
+ 'PC02-Q1':{min:40,max:70,prompt:'美香の受け止め方と、真一が絵を外した理由の違いを説明しよう。',sample:'美香は絵を嫌われたのかと思ったが、真一は絵の角がはがれかけていたため、紙を守って貼り直そうとした。',checks:['美香の考えを事実と区別した','真一が見た状況と目的を説明した']},
+ 'PC03-Q1':{min:60,max:100,prompt:'遥と湊の案の違いと、二人が共通して目指していることを、本文を根拠に説明しよう。',sample:'遥は写真によって活動の様子を一目で伝え、読者の興味を引こうとした。一方、湊は取材の言葉で活動の理由を伝えようとした。方法は違うが、どちらも活動を読者に伝えたいと考えている。',checks:['遥の案とその理由を書いた','湊の案とその理由を書いた','二人に共通する目的を説明した']}
+});
+const writingSources=[...feelingTasks,...perspectiveTasks];
+function bridgeGroups(t){if(!t.views)return [{id:'',label:'',lines:t.lines}];return t.views.map(v=>({...v,lines:t.lines.filter(l=>l.view===v.id)}));}
+function bridgeSpeech(t){return bridgeGroups(t).map(v=>(v.label?v.label+'。':'')+v.lines.map(l=>(t.lines.indexOf(l)+1)+'ばん。'+l.text).join(' ')).join(' ');}
+function bridgeViewLabel(t,l){return t.views?.find(v=>v.id===l.view)?.label||'';}
+
+const bridgeCatalog=[...bridgeTasks,...writingSources];
+
+const bridgeLabels={reason:'わけ',feeling:'きもちの かわりかた',sequence:'じゅんばん',limit:'文から わかる はんい',perspective:'二人の 見方の ちがい',common:'二人に 共通すること'};
 function bridgeFind(id){return bridgeCatalog.find(t=>t.id===id)||null;}
 function bridgeEvaluate(t,q,selected,picked){
  if(!t||!q||!t.questions.includes(q)||!Array.isArray(selected)||!Number.isInteger(picked)||picked<0||picked>=q.options.length||!selected.length||new Set(selected).size!==selected.length||!selected.every(id=>t.lines.some(l=>l.id===id)))return null;
@@ -125,10 +161,10 @@ const paperEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 function bridgePaper(id,kind='problem'){
  const t=bridgeFind(id);if(!t||!['problem','answer'].includes(kind))return '';
  const ans=kind==='answer',code='S13-'+t.id,e=paperEsc;
- let h='<article class="fp-paper sb-paper" data-sb-paper-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　'+(t.band?'きもちの たんてい':'えから おはなしへ')+'</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band||'入門')+' ｜ '+(ans?'解答・指導ガイド':'問題用紙')+'</p></div>';
+ let h='<article class="fp-paper sb-paper" data-sb-paper-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　'+(t.views?'ふたりの 見方を 読む':t.band?'きもちの たんてい':'えから おはなしへ')+'</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band||'入門')+' ｜ '+(ans?'解答・指導ガイド':'問題用紙')+'</p></div>';
  if(!ans)h+='<p class="fp-name">日付：＿＿月＿＿日　名前：＿＿＿＿＿＿＿＿</p><div class="ca-paper-steps"><span><b>1</b> 文に線を引く</span><span><b>2</b> 答えを選ぶ</span><span><b>3</b> 理由を書く・話す</span></div>';
  if(t.sceneId)h+='<p class="fp-small">同じ場面絵から作った独立した架空の物語です。この用紙は文章だけで解けます。</p>';
- h+='<h2>本文</h2><div class="ca-paper-lines">'+t.lines.map((l,i)=>'<div class="ca-paper-line" data-sb-paper-line="'+l.id+'"><b>'+(i+1)+'</b><span>'+e(l.text)+'</span></div>').join('')+'</div>';
+ h+='<h2>本文</h2><div class="ca-paper-lines">'+t.lines.map((l,i)=>'<div class="ca-paper-line" data-sb-paper-line="'+l.id+'"><b>'+(i+1)+'</b><span>'+(t.views?'<small class="pc-paper-speaker">'+e(bridgeViewLabel(t,l))+'</small>':'')+e(l.text)+'</span></div>').join('')+'</div>';
  h+=t.questions.map((q,i)=>'<section class="sb-paper-question" data-sb-paper-q="'+q.id+'"><h2>問'+(i+1)+'　'+e(q.prompt)+'</h2>'+(ans?'<p class="sb-paper-correct"><strong>答え：'+String.fromCharCode(65+q.correct)+'</strong>　'+e(q.options[q.correct])+'</p><div class="sb-paper-proof"><div><small>根拠の文</small><strong>'+q.evidence.map(id=>t.lines.findIndex(l=>l.id===id)+1).join('・')+'ばん</strong></div><span aria-hidden="true">→</span><div><small>読み取ったこと</small><strong>'+e(bridgeLabels[q.kind])+'</strong></div></div><p class="sb-paper-explanation">'+e(q.explain)+'</p>':'<div class="sb-paper-options">'+q.options.map((o,j)=>'<p><b>'+String.fromCharCode(65+j)+'</b>　'+e(o)+'</p>').join('')+'</div><div class="sb-paper-reason"><span>根拠の文：＿＿＿＿ばん</span><div>理由：<span class="sb-paper-blank"></span></div></div>')+'</section>').join('');
  if(ans)h+='<div class="sb-paper-coach"><strong>家庭・授業での声かけ</strong><p>「どの言葉からそう思った？」「ほかの読み方はある？」と尋ねます。答えと根拠を別々に確かめ、本文で説明できる別の表現も認めましょう。</p></div>';
  return h+'<p class="fp-footer">'+code+' ｜ アプリの教材ID検索で同じ文を練習できます。独自教材・教員レビュー前。</p></article>';
@@ -163,18 +199,34 @@ const feelingMaps={
  ['l3','どちらかだけじゃなく、組み合わせない？','亮が両方の案を生かす提案をした'],
  ['l4','この部分なら一緒に使えそう','共同で考える姿勢がうかがえる']],limit:'美咲が自分の案を完全に捨てたとはいえない。亮の内心もすべては分からない。'}
 };
-function feelingMap(id){const t=feelingTasks.find(x=>x.id===id),raw=feelingMaps[id];if(!t||!raw)return null;const q=t.questions[0];return {type:raw.type,notes:raw.notes.slice(),limit:raw.limit,nodes:raw.nodes.map(([line,quote,reading],i)=>({line,number:t.lines.findIndex(x=>x.id===line)+1,quote,reading,label:raw.notes[i],required:q.evidence.includes(line)}))};}
-function writingId(id){return /^HF\d{2}$/.test(id)&&feelingMap(id)?id.replace('HF','HW'):null;}
-function writingTask(id){const source=/^HW\d{2}$/.test(id)?id.replace('HW','HF'):id;const t=feelingTasks.find(x=>x.id===source),map=feelingMap(source);if(!t||!map)return null;return {id:writingId(source),source,t,map,w:feelingWriting(t.questions[0].id),q:t.questions[0]};}
-function renderFeelingMap(id){const m=feelingMap(id);if(!m)return '';const e=paperEsc;return '<section class="hf-map" data-hf-map="'+id+'"><h3>'+(m.type==='complex'?'二つの思い・考えをつなぐ':'心情の変化をたどる')+'</h3><p class="hf-map-note">本文の言葉と、そこから読み取れることを分けて見よう。</p><div class="hf-map-flow">'+m.nodes.map((n,i)=>(i?'<span class="hf-map-arrow" aria-hidden="true">↓</span>':'')+'<div class="hf-map-node" data-hf-line="'+n.line+'"><small>'+e(n.label)+' ｜ '+n.number+'ばん'+(n.required?'・根拠例':'・場面の手がかり')+'</small><div><span>本文</span><strong>「'+e(n.quote)+'」</strong></div><div><span>読み取り</span><p>'+e(n.reading)+'</p></div></div>').join('')+'</div><div class="hf-map-limit"><strong>まだ 決められないこと</strong><p>'+e(m.limit)+'</p></div></section>';}
+
+Object.assign(feelingMaps,{
+ PC01:{type:'perspective',notes:['あおいの おもい','えまの かんがえ','ふたりが みた できごと'],nodes:[
+ ['l2','かして くれると おもった','あおいは、かりられると おもった'],
+ ['l4','あおいの ものか たしかめたかった','えまは、だれの かさか たしかめたかった'],
+ ['l3','あおいに かさを さしだした','おなじ かさを さしだす できごとを みている']],limit:'にているだけでは、だれの かさかは きまらない。'},
+ PC02:{type:'perspective',notes:['美香の受け止め方','真一が見た状況','真一の目的'],nodes:[
+ ['l2','わたしの絵が気に入らなかったのかな','美香は嫌われたのかもしれないと推測した'],
+ ['l3','絵の角がはがれかけていた','真一は紙の状態を見て外した'],
+ ['l4','貼り直すためのテープを取りに行った','真一の目的は紙を守り貼り直すことだった']],limit:'美香の推測と真一の説明は別。相手の内心を行動だけから決めつけない。'},
+ PC03:{type:'perspective',notes:['遥の案','遥の案の理由','湊の案と理由'],nodes:[
+ ['l1','写真を入れる案を出した','遥は写真を載せたい'],
+ ['l2','読む人に興味を持ってもらえる','活動の様子を分かりやすく伝えたい'],
+ ['l4','取材で聞いた言葉を載せる案を出した','湊は言葉で活動の理由も伝えたい']],limit:'方法の違いがあっても読者に活動を伝えたい目的は共通。どちらの案に決まったかは書かれていない。'}
+});
+
+function feelingMap(id){const t=writingSources.find(x=>x.id===id),raw=feelingMaps[id];if(!t||!raw)return null;const q=t.questions[0];return {type:raw.type,notes:raw.notes.slice(),limit:raw.limit,nodes:raw.nodes.map(([line,quote,reading],i)=>({line,number:t.lines.findIndex(x=>x.id===line)+1,quote,reading,label:raw.notes[i],required:q.evidence.includes(line)}))};}
+function writingId(id){if(!feelingMap(id))return null;return /^HF\d{2}$/.test(id)?id.replace('HF','HW'):/^PC\d{2}$/.test(id)?id.replace('PC','PX'):null;}
+function writingTask(id){const source=/^HW\d{2}$/.test(id)?id.replace('HW','HF'):/^PX\d{2}$/.test(id)?id.replace('PX','PC'):id;const t=writingSources.find(x=>x.id===source),map=feelingMap(source);if(!t||!map)return null;return {id:writingId(source),source,t,map,w:feelingWriting(t.questions[0].id),q:t.questions[0]};}
+function renderFeelingMap(id){const m=feelingMap(id);if(!m)return '';const e=paperEsc;return '<section class="hf-map'+(m.type==='perspective'?' pc-map':'')+'" data-hf-map="'+id+'"><h3>'+(m.type==='perspective'?'二人の 見方を くらべる':m.type==='complex'?'二つの思い・考えをつなぐ':'心情の変化をたどる')+'</h3><p class="hf-map-note">本文の言葉と、そこから読み取れることを分けて見よう。</p><div class="hf-map-flow">'+m.nodes.map((n,i)=>(i&&m.type!=='perspective'?'<span class="hf-map-arrow" aria-hidden="true">↓</span>':'')+'<div class="hf-map-node" data-hf-line="'+n.line+'"><small>'+e(n.label)+' ｜ '+n.number+'ばん'+(n.required?'・根拠例':'・場面の手がかり')+'</small><div><span>本文</span><strong>「'+e(n.quote)+'」</strong></div><div><span>読み取り</span><p>'+e(n.reading)+'</p></div></div>').join('')+'</div><div class="hf-map-limit"><strong>まだ 決められないこと</strong><p>'+e(m.limit)+'</p></div></section>';}
 function writingPaper(id,kind='problem'){const d=writingTask(id);if(!d||!['problem','answer'].includes(kind))return '';const {t,map,w,q}=d,ans=kind==='answer',e=paperEsc,code='S13-'+d.id,cols=w.max<=70?10:20;
- let h='<article class="fp-paper hf-writing-paper" data-hw-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　心情記述</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band)+' ｜ '+(ans?'解答・指導ガイド':'問題用紙')+'</p></div>';
+ let h='<article class="fp-paper hf-writing-paper" data-hw-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　'+(t.views?'視点比較記述':'心情記述')+'</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band)+' ｜ '+(ans?'解答・指導ガイド':'問題用紙')+'</p></div>';
  if(!ans)h+='<p class="fp-name">日付：＿＿月＿＿日　名前：＿＿＿＿＿＿＿＿</p>';
- h+='<h2>本文</h2><div class="ca-paper-lines">'+t.lines.map((l,i)=>'<div class="ca-paper-line'+(ans&&q.evidence.includes(l.id)?' ca-paper-evidence':'')+'" data-hw-source="'+l.id+'"><b>'+(i+1)+'</b><span>'+e(l.text)+'</span></div>').join('')+'</div><h2>問い</h2><p>'+e(w.prompt)+'（目安 '+w.min+'〜'+w.max+'字）</p>';
+ h+='<h2>本文</h2><div class="ca-paper-lines">'+t.lines.map((l,i)=>'<div class="ca-paper-line'+(ans&&q.evidence.includes(l.id)?' ca-paper-evidence':'')+'" data-hw-source="'+l.id+'"><b>'+(i+1)+'</b><span>'+(t.views?'<small class="pc-paper-speaker">'+e(bridgeViewLabel(t,l))+'</small>':'')+e(l.text)+'</span></div>').join('')+'</div><h2>問い</h2><p>'+e(w.prompt)+'（目安 '+w.min+'〜'+w.max+'字）</p>';
  if(ans){h+=renderFeelingMap(t.id)+'<h2>解答例（'+feelingCount(w.sample)+'字）</h2><p class="hf-sample">'+e(w.sample)+'</p><h2>自己確認の観点</h2><ul class="hf-checklist">'+w.checks.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul><p class="fp-small">本文で支えられる別の表現も認めましょう。字数は目安で、内容の自動採点・能力判定はしません。</p>';}
  else{h+='<h2>根拠・構成メモ</h2><div class="hf-paper-notes">'+map.notes.map((n,i)=>'<div><strong>'+(i+1)+' '+e(n)+'</strong><p>文の番号：＿＿＿</p><div class="hf-note-blank"></div></div>').join('')+'</div><h2>自分の 言葉で 書こう</h2><div class="hf-cells" data-hw-cols="'+cols+'" style="--hf-cols:'+cols+'">'+Array.from({length:w.max},(_,i)=>'<span class="hf-cell"'+((i+1)%cols===0?' data-count="'+(i+1)+'"':'')+'></span>').join('')+'</div><p class="fp-small">句読点も一マス。空白を除く字数は目安です。読み返して、根拠と気持ちがつながっているか確認しよう。</p>';}
  return h+'<p class="fp-footer">'+code+' ｜ 教材IDから同じ記述練習へ。独自教材・教員レビュー前。</p></article>';
 }
 
-const api={schemaVersion:1,feelingMap,renderFeelingMap,writingId,writingTask,writingPaper,bridgeTasks,feelingTasks,feelingBands,feelingWriting,feelingCount,bridgeCatalog,bridgeLabels,bridgeFind,bridgeEvaluate,bridgePaper,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
+const api={schemaVersion:1,feelingMap,renderFeelingMap,writingId,writingTask,writingPaper,bridgeTasks,feelingTasks,perspectiveTasks,writingSources,bridgeGroups,bridgeSpeech,feelingBands,feelingWriting,feelingCount,bridgeCatalog,bridgeLabels,bridgeFind,bridgeEvaluate,bridgePaper,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
 })(globalThis);

@@ -1,7 +1,7 @@
 /* Scope-specific versioned offline shell. No automatic activation over open tabs. */
 const BASE=new URL(self.registration.scope);
 const PREFIX='manabitane-s13-shell:'+BASE.pathname+':';
-const CACHE=PREFIX+'1.0.0-rc.34';
+const CACHE=PREFIX+'1.0.0-rc.35';
 const ASSETS=['./','./index.html','./style.css','./content.js','./training.js','./choice-lab.js','./long-read.js','./aptitude.js','./info-lab.js','./low-grade.js','./middle-grade.js','./advanced-long.js','./advanced-aptitude.js','./exam-extension.js','./explanation-extension.js','./paired-texts.js','./curriculum.js','./engine.js','./reading-aid.js','./print-studio.js','./r08-lab.js','./reading-map.js','./writing-lab.js','./writing-print.js','./picture-lab.js','./scene-lab.js','./scene-rain-part-01.js','./scene-rain-part-02.js','./scene-rain-part-03.js','./scene-rain-part-04.js','./scene-rain-part-05.js','./scene-rain-part-06.js','./scene-rain-part-07.js','./scene-rain-part-08.js','./scene-rain-part-09.js','./scene-rain-part-10.js','./scene-rain-part-11.js','./story-lab.js','./feature-lab.js','./feature-print.js','./cause-lab.js','./exam-packs.js','./logic-lab.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const URLS=new Set(ASSETS.map(p=>new URL(p,BASE).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...URLS].map(u=>new Request(u,{cache:'reload'}))))));
