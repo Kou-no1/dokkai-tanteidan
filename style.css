@@ -135,3 +135,6 @@ body.print-studio .wlp-paper .wlp-header{display:block!important;position:static
 
 /* Picture-book scene and text fallback. */
 .sc-figure{margin:.7rem auto;max-width:850px}.sc-image{display:block;max-width:100%;height:auto;width:100%;border-radius:12px;border:1px solid var(--line)}.sc-figure figcaption{font-size:.78rem;color:var(--muted);margin:.35rem 0;text-align:right}.sc-description{padding:.65rem .8rem .65rem 2.3rem;background:var(--paper);border:1px solid var(--line);border-radius:9px;line-height:1.8}.sc-description li{margin:.3rem 0}.sc-evidence{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700}.sc-missing{border:1px dashed currentColor;padding:.6rem;line-height:1.6}.sc-reason,.sc-result{margin:.75rem 0}.contrast .sc-image,.contrast .sc-description{border:2px solid currentColor}
+
+/* Original image requested only when opening scene; evidence mark after feedback. */
+.sc-image-wrap{position:relative;line-height:0}.sc-evidence-mark{position:absolute;border:3px dashed #fff;outline:2px solid #182b39;outline-offset:1px;box-sizing:border-box;border-radius:8px;pointer-events:none}.sc-loading{padding:1rem;border:1px dashed currentColor;border-radius:8px}
