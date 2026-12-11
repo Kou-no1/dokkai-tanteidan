@@ -52,6 +52,20 @@ function cellLabel(q,i){return ((i<3?'うえ':'した')+'の '+(i%3===0?'ひだ�
 function frameLabel(q,i){return (i+1)+'ばん、'+placeName(q.object)+'は '+placeName(q.frames[i])+'に ある';}
 function frame(q,i,labels=false){const place=q.frames[i];return '<span class="pv-frame-num">'+(i+1)+'ばん</span><span class="pv-places">'+locations.map(id=>'<span class="pv-place"><span class="pv-token">'+(id===place?picture(q.object):'')+'</span>'+picture(id,labels)+'</span>').join('')+'</span>';}
 function names(q){return (q.kind==='position'?q.board.map((_,i)=>cellLabel(q,i)):q.frames.map((_,i)=>frameLabel(q,i))).join('。')+'。';}
-const api={schemaVersion:1,icons,iconIds,locations,tasks,find,adjacent,placeName,evidenceIds,checkEvidence,evaluate,picture,cellLabel,frameLabel,frame,names};
+
+/* Parallel text practice from the same canonical spatial/sequence data. */
+function textTask(id){
+ if(typeof id!=='string'||!/^PT0[1-8]$/.test(id))return null;
+ const q=find('PV'+id.slice(2));if(!q)return null;
+ const lines=q.kind==='position'?q.board.map((item,i)=>({id:'c'+i,text:placeName(item)+'は、'+(i<3?'うえ':'した')+'の だんの '+['ひだり','まんなか','みぎ'][i%3]+'に あります。'})):q.frames.map((place,i)=>({id:'f'+i,text:['はじめに','つぎに','さいごに'][i]+'、'+placeName(q.object)+'は '+placeName(place)+'に ありました。'}));
+ const prompt=q.kind==='position'?placeName(q.anchor)+'の すぐ '+words[q.relation]+'に あるのは どれ？':q.prompt;
+ return {id,sourceId:q.id,kind:q.kind,title:q.title,lines,prompt,choices:q.choices.slice(),answer:q.answer,evidence:q.evidence.slice(),explain:q.explain.replace(/えを みると/,'文を よむと').replace(/ばんの え/,'ばんの 文'),bridge:q.bridge,home:q.home,primary:'L06',secondary:[q.primary,'L07'],level:'L2'};
+}
+function textTransfer(sourceId){const q=find(sourceId);if(!q)return null;const group=tasks.filter(t=>t.kind===q.kind),next=group[(group.indexOf(q)+1)%group.length];return textTask('PT'+next.id.slice(2));}
+function evaluateText(t,selected,answer){if(!t)return null;const q=find(t.sourceId);if(!q||t.id!=='PT'+q.id.slice(2))return null;return evaluate(q,selected,answer);}
+function textVisual(t){const q=t&&find(t.sourceId);if(!q)return '';return '<div class="'+(q.kind==='position'?'pv-board':'pv-frames')+' pt-visual">'+evidenceIds(q).map((id,i)=>'<div class="pt-visual-item" data-pt-visual="'+id+'">'+(q.kind==='position'?picture(q.board[i],true):frame(q,i,true))+'</div>').join('')+'</div>';}
+const textTasks=tasks.map(q=>textTask('PT'+q.id.slice(2)));
+
+const api={schemaVersion:1,icons,iconIds,locations,tasks,find,adjacent,placeName,evidenceIds,checkEvidence,evaluate,picture,cellLabel,frameLabel,frame,names,textTasks,textTask,textTransfer,evaluateText,textVisual};
 if(typeof module==='object'&&module.exports)module.exports=api;g.PictureLab=api;
 })(globalThis);
