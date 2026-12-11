@@ -384,6 +384,120 @@ const tasks=[
     "writing": true
   }
 ];
+tasks.push(...[
+ {
+  "id": "AR08",
+  "source": "S13-T72",
+  "question": "S13-T72-Q1",
+  "title": "具体例は何を説明する？",
+  "band": "小6・受験発展",
+  "type": "主張と具体例",
+  "prompt": "筆者の考えを、図書室の新しい貸出方法の利点と困りごとにつなごう。",
+  "roles": [
+   "筆者の考え",
+   "具体例：利点",
+   "具体例：困りごと"
+  ],
+  "cards": [
+   [
+    "s4",
+    "貸出方法が早くても、その前の段階で困ることがある。"
+   ],
+   [
+    "s5",
+    "この数字から、その日に手続きを終えた人たちの平均時間には差があったといえる。"
+   ],
+   [
+    "s2",
+    "便利さを考えるには、どのような人が、何をしたい場面なのかを確かめる必要がある。"
+   ],
+   [
+    "s3",
+    "使い方を知っていて、本を借りるだけの人にとっては、係の人が別の仕事をしていても手続きを進められる。"
+   ],
+   [
+    "s9",
+    "変更があればすぐに伝えられるという利点がある。"
+   ]
+  ],
+  "answer": [
+   2,
+   3,
+   0
+  ],
+  "why": [
+   "人と目的によって便利さを考えるという主張。",
+   "使い方を知る人にとっての利点。",
+   "貸出の前に困る人もいるという具体例。"
+  ],
+  "options": [
+   "図書室の例は、どの人にも同じ方法を使ってもらえばよいという主張を支える。",
+   "新しい方法の利点と別の段階で困る場合を示し、人と目的によって便利さが違うと説明している。",
+   "新しい方法に利点がないことを証明している。"
+  ],
+  "correct": 1,
+  "explain": "2番の考えを3・4番の具体例が支える。利点を認めた上で、利用する人の状況や目的によって困ることもあると説明している。",
+  "transfer": "主張と二つの具体例を「たとえば」「一方で」を使って説明しよう。"
+ },
+ {
+  "id": "AR09",
+  "source": "S13-T72",
+  "question": "S13-T72-Q8",
+  "title": "手段と目的を取り違えない",
+  "band": "小6・受験発展",
+  "type": "具体例・負担・結論",
+  "prompt": "図書室と行事連絡の二つの例、負担を広く捉える理由、筆者の結論を整理しよう。",
+  "roles": [
+   "図書室：速さ以外の問い",
+   "行事連絡：本当の目標",
+   "理由：負担の範囲",
+   "結論：何を続けるか"
+  ],
+  "cards": [
+   [
+    "s11",
+    "利用する側の時間だけを数えることでは全体の負担を捉えられない。"
+   ],
+   [
+    "s14",
+    "誰の何を助けるための工夫かを問い続け、異なる経験を確かめながら見直すことが、より多くの人に役立つ仕組みを作ることにつながる。"
+   ],
+   [
+    "s3",
+    "待たずにすむ場合もある。"
+   ],
+   [
+    "s6",
+    "速さを調べることと、利用したい人が実際に利用できたかを調べることは、別の問いなのである。"
+   ],
+   [
+    "s9",
+    "そこで、紙をなくすことそれ自体を目標とするのではなく、必要な情報が必要なときに届くことを目標にしてはどうだろうか。"
+   ]
+  ],
+  "answer": [
+   3,
+   4,
+   0,
+   1
+  ],
+  "why": [
+   "手続きの速さだけでなく実際に利用できたかを考える。",
+   "紙をなくす手段と情報を届ける目的を区別する。",
+   "利用者だけでなく運営する人の負担も考える理由。",
+   "目的を問い、経験を確かめて見直す結論。"
+  ],
+  "options": [
+   "人の目的に合うかを確かめ、利用者・運営者の負担や経験を調べて方法を見直すことが大切だ。",
+   "平均時間や紙を減らした数だけで便利さを判断すればよい。",
+   "便利にするにはできる限り機能を増やせばよい。"
+  ],
+  "correct": 0,
+  "explain": "6・9番の例を11番の理由と14番の結論につなぐ。速さや紙をなくすことは手段・目印であって目的ではない。運営者の負担や利用後の見直しも含めて考える。",
+  "transfer": "四つの役割を使い、120〜180字で本文の主張を説明しよう。",
+  "writing": true
+ }
+]);
 function find(id){return tasks.find(t=>t.id===id)||null;}
 function resolve(passages,id){const t=find(id),p=t&&Array.isArray(passages)&&passages.find(p=>p.id===t.source),q=p&&p.questions.find(q=>q.id===t.question);if(!p||!q||!t.cards.every(([sid,quote])=>p.segments.some(s=>s.id===sid&&s.text.includes(quote))))return null;return {t,p,q};}
 const validCard=(t,i)=>Number.isInteger(i)&&i>=0&&i<t.cards.length;
@@ -399,7 +513,7 @@ function countText(v){return Array.from(String(v??'').replace(/\s/gu,'')).length
 function writingModel(passages,id){const d=resolve(passages,id);if(!d?.t.writing||d.q.mode!=='writing'||!d.q.rubric)return null;return {prompt:d.q.prompt,...d.q.rubric,outline:d.q.outlinePrompts||[]};}
 
 function paper(passages,id,kind='problem'){const d=resolve(passages,id);if(!d||!['problem','answer'].includes(kind))return '';const {t,p}=d,ans=kind==='answer',e=esc,code='S13-'+id,w=writingModel(passages,id);
- let h='<article class="fp-paper ar-paper" data-ar-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　論証読解研究室</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band)+' ｜ '+(ans?'解答・解説':'問題用紙')+'</p></div>';
+ let h='<article class="fp-paper ar-paper" data-ar-task="'+e(id)+'" data-ar-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　論証読解研究室</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band)+' ｜ '+(ans?'解答・解説':'問題用紙')+'</p></div>';
  if(!ans)h+='<p class="fp-name">日付：＿＿月＿＿日　名前：＿＿＿＿＿＿＿＿</p>';
  h+='<p>本文（独自教材）：'+e(p.title)+'　'+e(p.id)+'</p><p>'+e(t.prompt)+'</p><h2>本文の根拠カード（抜粋）</h2><div class="ar-paper-cards">'+t.cards.map(([sid,quote],i)=>'<div class="ar-paper-card" data-ar-paper-card="'+i+'"><strong>'+label(i)+'　'+(speaker(p,sid)?e(speaker(p,sid))+'・':'')+e(sid.slice(1))+'番</strong><p>'+e(quote)+'</p></div>').join('')+'</div><p class="fp-small">番号は元の本文のまとまりです。必要なら全文も読みましょう。</p><h2>文の役割を整理する</h2><div class="ar-paper-roles">'+t.roles.map((r,i)=>'<div><strong>'+e(r)+'</strong><p>'+(ans?'<span data-ar-answer="role">'+label(t.answer[i])+'（'+(speaker(p,t.cards[t.answer[i]][0])?e(speaker(p,t.cards[t.answer[i]][0]))+'・':'')+e(t.cards[t.answer[i]][0].slice(1))+'番）</span>　'+e(t.why[i]):'カード：＿＿＿')+'</p></div>').join('')+'</div><h2>読み取ったこと</h2>';
  if(ans)h+='<p data-ar-answer="choice"><strong>'+label(t.correct)+'</strong>　'+e(t.options[t.correct])+'</p><p class="ar-paper-explanation">'+e(t.explain)+'</p><p class="fp-small">根拠の役割と読み取りを別に確認しましょう。</p>';else h+='<div class="ar-paper-options">'+t.options.map((o,i)=>'<p><strong>'+label(i)+'</strong>　'+e(o)+'</p>').join('')+'</div><p>答え：＿＿＿</p>'+(w?'':'<h2>理由を自分の言葉で</h2><div class="ar-paper-line"></div><div class="ar-paper-line"></div>');
