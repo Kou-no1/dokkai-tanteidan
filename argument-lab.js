@@ -208,6 +208,180 @@ const tasks=[
     "correct": 1,
     "explain": "平均の差は個人ごとの変化や原因を保証しない。しかも、途中で諦めた人の経験は集計に含まれない。実際の調査結果ではなく、文章中の仮定の数値として扱おう。",
     "transfer": "本編の90〜130字記述に挑戦し、平均が表す範囲と二つの限界を説明しよう。"
+  },
+  {
+    "id": "AR05",
+    "source": "S13-T66",
+    "question": "S13-T66-Q5",
+    "title": "写真から？文章から？",
+    "band": "小6・受験発展",
+    "type": "二つの文章の比較",
+    "prompt": "文章AとBの提案を、それぞれの主張と補う工夫に分けて整理しよう。",
+    "roles": [
+      "文章A：最初にすること",
+      "文章A：不足を補う工夫",
+      "文章B：最初にすること",
+      "文章B：不足を補う工夫"
+    ],
+    "cards": [
+      [
+        "s6",
+        "必要な写真や図を添え、説明のどの部分に対応するのかを示せば、読者は文章を確かめながら読み進められる。"
+      ],
+      [
+        "s1",
+        "学校の新聞を作るとき、私なら、まず写真を選ぶところから始めたい。"
+      ],
+      [
+        "s7",
+        "また、文章では実際に確かめた事実と、書き手が考えたことを区別したい。"
+      ],
+      [
+        "s2",
+        "写真を使うときは、いつ、どこで撮ったものなのかを説明し、写真からは分からないことを文章で補う必要がある。"
+      ],
+      [
+        "s5",
+        "私は学校新聞を作るなら、最初に伝えたい内容を短い文章にまとめたい。"
+      ]
+    ],
+    "answer": [
+      1,
+      3,
+      4,
+      0
+    ],
+    "why": [
+      "Aは写真を選ぶことを出発点にする。",
+      "Aは写真で分からないことを文章で補う。",
+      "Bは伝えたい内容を文章で整理することから始める。",
+      "Bは文章だけでは伝わりにくい部分を写真や図で補う。"
+    ],
+    "options": [
+      "Aは写真だけ、Bは文章だけを使うよう主張している。",
+      "出発点は違うが、どちらも写真と文章を組み合わせて、読者に出来事を伝えようとしている。",
+      "二人の考えは完全に同じで、出発点にも違いがない。"
+    ],
+    "correct": 1,
+    "explain": "二人の主張の違いは出発点であり、写真と文章を組み合わせる点は共通している。AとBを単純な対立として読まないようにしよう。",
+    "transfer": "それぞれの提案と共通点を80〜120字でまとめよう。",
+    "writing": true
+  },
+  {
+    "id": "AR06",
+    "source": "S13-T67",
+    "question": "S13-T67-Q5",
+    "title": "広場の使い方を比べる",
+    "band": "小5・発展",
+    "type": "二つの文章の比較",
+    "prompt": "二人の筆者が優先したいことと、もう一方の過ごし方への配慮を区別しよう。",
+    "roles": [
+      "文章A：優先したいこと",
+      "文章A：もう一方への配慮",
+      "文章B：優先したいこと",
+      "文章B：もう一方への配慮"
+    ],
+    "cards": [
+      [
+        "s6",
+        "ただし、静かに過ごす場所が必要だからといって、運動する場所をなくせばよいということではない。"
+      ],
+      [
+        "s1",
+        "学校の広場を使いやすくする計画を考えるとき、私は体を動かせる場所を確保することを重視したい。"
+      ],
+      [
+        "s8",
+        "実際に使い始めた後も、利用する人や場所の混み具合の変化を調べ、必要なら使い方を変えることが大切だ。"
+      ],
+      [
+        "s5",
+        "私は、広場に安心して静かに過ごせる場所を設けることから計画を考えたい。"
+      ],
+      [
+        "s2",
+        "ただし、広場全体を運動のためだけに使うべきだとは思わない。"
+      ]
+    ],
+    "answer": [
+      1,
+      4,
+      3,
+      0
+    ],
+    "why": [
+      "Aは活動できる場所の確保を出発点にする。",
+      "Aも静かに過ごす人への配慮を述べている。",
+      "Bは静かに過ごせる場所の確保を出発点にする。",
+      "Bも運動する場所を残す必要を認めている。"
+    ],
+    "options": [
+      "二人とも広場を一つの使い方に限定したい。",
+      "Aは運動を禁止したいと考え、Bは運動だけを認めたいと考えている。",
+      "先に重視することは違うが、どちらも異なる過ごし方を選べるようにしたい。"
+    ],
+    "correct": 2,
+    "explain": "優先順位と最終的な目的を区別する。A・Bは、異なる過ごし方を認める点で共通している。利用者の声や安全を確かめ、使い始めた後にも見直す点は全文で確認しよう。",
+    "transfer": "二人が最初に重視する点と計画方法の共通点を80〜120字でまとめよう。",
+    "writing": true
+  },
+  {
+    "id": "AR07",
+    "source": "S13-T72",
+    "question": "S13-T72-Q7",
+    "title": "反対意見を踏まえて書く",
+    "band": "小6・受験発展",
+    "type": "譲歩・反論・条件",
+    "prompt": "筆者の論証を、反対意見・認める制約・応答・実現の条件に分けよう。",
+    "roles": [
+      "想定される反対意見",
+      "筆者も認める制約",
+      "筆者の応答",
+      "具体案を実現する条件"
+    ],
+    "cards": [
+      [
+        "s8",
+        "ただし、係の人の人数や場所によっては、その案が実現できるかどうかを別に確かめなければならない。"
+      ],
+      [
+        "s7",
+        "限られた時間や予算で仕組みを整える必要がある以上、あらゆる希望を一度に実現することは難しい。"
+      ],
+      [
+        "s9",
+        "変更があればすぐに伝えられるという利点がある。"
+      ],
+      [
+        "s8",
+        "しかし、希望を全てかなえることと、異なる困りごとを考慮して仕組みを選ぶことは同じではない。"
+      ],
+      [
+        "s7",
+        "全員の希望に応えようとすれば、何も決められなくなってしまう"
+      ]
+    ],
+    "answer": [
+      4,
+      1,
+      3,
+      0
+    ],
+    "why": [
+      "想定する反対意見の一部で、筆者の結論ではない。",
+      "予算や時間の制約があることは筆者も認めている。",
+      "全ての希望を満たすことと困りごとへの配慮を区別する。",
+      "提案を実際に導入できるかは人数や場所などの条件にもよる。"
+    ],
+    "options": [
+      "制約があるなら、どのような工夫も不可能である。",
+      "制約を認めた上で困りごとを考慮し、実現可能な方法を選ぶ必要がある。",
+      "希望を全てかなえられると断定している。"
+    ],
+    "correct": 1,
+    "explain": "反対意見を認める部分と、筆者の主張を分けて読む。さらに、具体案を実現するための条件を外さない。本文8番の具体案も確認してから書こう。",
+    "transfer": "「確かに……。しかし……。例えば……。ただし……。」という流れで100〜150字にまとめよう。",
+    "writing": true
   }
 ];
 function find(id){return tasks.find(t=>t.id===id)||null;}
@@ -218,11 +392,18 @@ function place(t,a,slot,card){if(!validSlots(t,a)||!Number.isInteger(slot)||slot
 function evaluate(t,a,choice){if(!validSlots(t,a,true)||!Number.isInteger(choice)||choice<0||choice>=t.options.length)return null;const roles=t.answer.map((v,i)=>v===a[i]);return {roles,linked:roles.every(Boolean),answer:choice===t.correct};}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=i=>String.fromCharCode(65+i);
-function paper(passages,id,kind='problem'){const d=resolve(passages,id);if(!d||!['problem','answer'].includes(kind))return '';const {t,p}=d,ans=kind==='answer',e=esc,code='S13-'+id;
+
+function speaker(p,sid){if(!p.pairedTexts)return '';const i=p.sources.findIndex(d=>d.segmentIds.includes(sid));return i<0?'':'文章'+String.fromCharCode(65+i);}
+function sourceGroups(p){if(!p.pairedTexts)return [{label:'本文',segments:p.segments}];return p.sources.map((d,i)=>({label:'文章'+String.fromCharCode(65+i),segments:d.segmentIds.map(id=>p.segments.find(s=>s.id===id)).filter(Boolean)}));}
+function countText(v){return Array.from(String(v??'').replace(/\s/gu,'')).length;}
+function writingModel(passages,id){const d=resolve(passages,id);if(!d?.t.writing||d.q.mode!=='writing'||!d.q.rubric)return null;return {prompt:d.q.prompt,...d.q.rubric,outline:d.q.outlinePrompts||[]};}
+
+function paper(passages,id,kind='problem'){const d=resolve(passages,id);if(!d||!['problem','answer'].includes(kind))return '';const {t,p}=d,ans=kind==='answer',e=esc,code='S13-'+id,w=writingModel(passages,id);
  let h='<article class="fp-paper ar-paper" data-ar-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　論証読解研究室</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band)+' ｜ '+(ans?'解答・解説':'問題用紙')+'</p></div>';
  if(!ans)h+='<p class="fp-name">日付：＿＿月＿＿日　名前：＿＿＿＿＿＿＿＿</p>';
- h+='<p>本文（独自教材）：'+e(p.title)+'　'+e(p.id)+'</p><p>'+e(t.prompt)+'</p><h2>本文の根拠カード（抜粋）</h2><div class="ar-paper-cards">'+t.cards.map(([sid,quote],i)=>'<div class="ar-paper-card" data-ar-paper-card="'+i+'"><strong>'+label(i)+'　'+e(sid.slice(1))+'番</strong><p>'+e(quote)+'</p></div>').join('')+'</div><p class="fp-small">番号は元の本文のまとまりです。必要なら全文も読みましょう。</p><h2>文の役割を整理する</h2><div class="ar-paper-roles">'+t.roles.map((r,i)=>'<div><strong>'+e(r)+'</strong><p>'+(ans?'<span data-ar-answer="role">'+label(t.answer[i])+'（'+e(t.cards[t.answer[i]][0].slice(1))+'番）</span>　'+e(t.why[i]):'カード：＿＿＿')+'</p></div>').join('')+'</div><h2>読み取ったこと</h2>';
- if(ans)h+='<p data-ar-answer="choice"><strong>'+label(t.correct)+'</strong>　'+e(t.options[t.correct])+'</p><p class="ar-paper-explanation">'+e(t.explain)+'</p><p class="fp-small">根拠の役割と読み取りを別に確認しましょう。</p>';else h+='<div class="ar-paper-options">'+t.options.map((o,i)=>'<p><strong>'+label(i)+'</strong>　'+e(o)+'</p>').join('')+'</div><p>答え：＿＿＿</p><h2>理由を自分の言葉で</h2><div class="ar-paper-line"></div><div class="ar-paper-line"></div>';
+ h+='<p>本文（独自教材）：'+e(p.title)+'　'+e(p.id)+'</p><p>'+e(t.prompt)+'</p><h2>本文の根拠カード（抜粋）</h2><div class="ar-paper-cards">'+t.cards.map(([sid,quote],i)=>'<div class="ar-paper-card" data-ar-paper-card="'+i+'"><strong>'+label(i)+'　'+(speaker(p,sid)?e(speaker(p,sid))+'・':'')+e(sid.slice(1))+'番</strong><p>'+e(quote)+'</p></div>').join('')+'</div><p class="fp-small">番号は元の本文のまとまりです。必要なら全文も読みましょう。</p><h2>文の役割を整理する</h2><div class="ar-paper-roles">'+t.roles.map((r,i)=>'<div><strong>'+e(r)+'</strong><p>'+(ans?'<span data-ar-answer="role">'+label(t.answer[i])+'（'+(speaker(p,t.cards[t.answer[i]][0])?e(speaker(p,t.cards[t.answer[i]][0]))+'・':'')+e(t.cards[t.answer[i]][0].slice(1))+'番）</span>　'+e(t.why[i]):'カード：＿＿＿')+'</p></div>').join('')+'</div><h2>読み取ったこと</h2>';
+ if(ans)h+='<p data-ar-answer="choice"><strong>'+label(t.correct)+'</strong>　'+e(t.options[t.correct])+'</p><p class="ar-paper-explanation">'+e(t.explain)+'</p><p class="fp-small">根拠の役割と読み取りを別に確認しましょう。</p>';else h+='<div class="ar-paper-options">'+t.options.map((o,i)=>'<p><strong>'+label(i)+'</strong>　'+e(o)+'</p>').join('')+'</div><p>答え：＿＿＿</p>'+(w?'':'<h2>理由を自分の言葉で</h2><div class="ar-paper-line"></div><div class="ar-paper-line"></div>');
+ if(w){h+='<h2>記述チャレンジ</h2><p>'+e(w.prompt)+'</p>';if(ans){h+='<p data-ar-answer="sample">'+e(w.sample)+'</p><ul class="ar-paper-criteria">'+w.criteria.map(c=>'<li>'+e(c)+'</li>').join('')+'</ul><p class="fp-small">表現は一例。本文の根拠に基づく別の書き方も認める。</p>';}else{h+='<p class="fp-small">元の本文を読み直してから書こう。構成メモ：'+w.outline.map(e).join(' ／ ')+'</p><div class="ar-paper-grid" style="--ar-cols:20">'+Array.from({length:w.max},(_,i)=>'<span class="ar-paper-cell"'+((i+1)%20===0?' data-count="'+(i+1)+'"':'')+'></span>').join('')+'</div>';}}
  return h+'<p class="fp-footer">'+code+' ｜ 教材IDから同じ練習へ。第三者教材レビュー前。</p></article>';}
-const api={tasks,find,resolve,validSlots,place,evaluate,paper};if(typeof module==='object'&&module.exports)module.exports=api;g.ArgumentLab=api;
+const api={tasks,find,resolve,validSlots,place,evaluate,paper,speaker,sourceGroups,countText,writingModel};if(typeof module==='object'&&module.exports)module.exports=api;g.ArgumentLab=api;
 })(globalThis);
