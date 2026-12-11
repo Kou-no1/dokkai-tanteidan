@@ -50,12 +50,52 @@ const bridgeTasks=[
  {id:'SB03-Q1',kind:'sequence',prompt:'ゆいが いえへ むかう まえに、おきた ことは？',options:['あめが やんだ。','いえに ついた。','もう 一ど あめが ふった。'],correct:0,evidence:['l2','l3'],explain:'２ばんで あめが やみ、３ばんの「そのあと」で いえへ むかったことが わかるよ。じゅんばんの ことばが てがかりだね。'},
  {id:'SB03-Q2',kind:'limit',prompt:'ゆいが いえに ついたか、文から わかる？',options:['ついたと かいて ある。','いえへ むかったことは わかるが、ついたかは わからない。','いえへ むかわなかったと わかる。'],correct:1,evidence:['l3'],explain:'３ばんの「いえへ むかいました」は、いえへ 行く ところだね。ついたことまでは かいて いないよ。'}]}
 ];
+
+const feelingTasks=[
+{id:'HF01',title:'はじめての はっぴょう',band:'小1・2',lines:[
+{id:'l1',text:'もうすぐ はっぴょうです。あきは「うまく いえるかな」と つぶやきました。'},
+{id:'l2',text:'ともだちが「ゆっくりで いいよ」と いいました。'},
+{id:'l3',text:'あきは さいごまで はなすことが できました。'},
+{id:'l4',text:'あきは にっこり わらって「できた！」と いいました。'}],questions:[
+{id:'HF01-Q1',kind:'feeling',prompt:'あきの きもちは、はじめと おわりで どう かわったと かんがえられる？',options:['うれしい → しんぱい','しんぱい → うれしい','ずっと しんぱい'],correct:1,evidence:['l1','l4'],explain:'「うまく いえるかな」と、「できた！」という ことばを くらべると、しんぱいから うれしさに かわったと よめるね。'},
+{id:'HF01-Q2',kind:'limit',prompt:'あきが 次の はっぴょうも うまく できるか、文から わかる？',options:['かならず できる。','かならず しっぱいする。','こんかいは できたが、次は まだ わからない。'],correct:2,evidence:['l3'],explain:'３ばんは 今回の はっぴょうの できごとだね。次の ことまで きめつけないように しよう。'}]},
+{id:'HF02',title:'貸してもらった色えんぴつ',band:'小3・4',lines:[
+{id:'l1',text:'絵をかく時間、直人は使いたい青い色えんぴつが見つからず、手を止めた。'},
+{id:'l2',text:'となりの春が「これ、使っていいよ」と、自分の青い色えんぴつを差し出した。'},
+{id:'l3',text:'直人は顔を上げ、「ありがとう。助かったよ」と言って、絵の続きをかき始めた。'},
+{id:'l4',text:'休み時間、直人は色えんぴつを返し、春に自分の絵を見せた。'}],questions:[
+{id:'HF02-Q1',kind:'feeling',prompt:'直人の様子が変わったことを表す、最も適切な説明は？',options:['絵をかけず困っていたが、春の助けで安心した。','春の絵が気に入らず、かくのをやめた。','青を使うのがいやで、春に返した。'],correct:0,evidence:['l1','l2','l3'],explain:'手を止めた様子、春の申し出、「助かったよ」という言葉と再びかき始めた行動がつながる。困った状況から安心へ変わったと読み取れる。'},
+{id:'HF02-Q2',kind:'limit',prompt:'春の気持ちについて、本文に照らして最も適切な考えは？',options:['直人を助けたくないと考えていた。','直人を助けようとした行動は分かるが、心の中のすべては分からない。','自分の絵をかくのが嫌になったと断定できる。'],correct:1,evidence:['l2'],explain:'春が貸すと申し出たことは書かれている。助けようとする行動は読めるが、それ以外の気持ちを断定する根拠はない。'}]},
+{id:'HF03',title:'引き継いだノート',band:'小5・6',lines:[
+{id:'l1',text:'図書委員長の遥は、下級生に仕事を引き継ぐ日、使い込んだノートを机の上に置いた。'},
+{id:'l2',text:'「もう私が決めなくていいんだね」と笑ったが、ノートの角を何度もなでた。'},
+{id:'l3',text:'下級生が「この記録を使って、もっと使いやすい図書室にしたいです」と話すと、遥はノートをそっと相手の前に押し出した。'},
+{id:'l4',text:'「任せるね。困ったら聞いて」と言い、遥は椅子から立ち上がった。'}],questions:[
+{id:'HF03-Q1',kind:'feeling',prompt:'遥の心情について、会話と行動の両方に合う読み取りはどれ？',options:['委員の仕事に全く関心がなくなり、早く帰りたいだけだ。','下級生の考えを否定し、自分で仕事を続けようと決めた。','役目が終わることへの思いも残りつつ、下級生に託そうとしている。'],correct:2,evidence:['l2','l3','l4'],explain:'ノートをなでる行動から役目への思いがうかがえ、相手に押し出す行動と「任せるね」が引き継ぐ意思を支える。一つの感情だけに決めつけない。'},
+{id:'HF03-Q2',kind:'limit',prompt:'「遥は仕事を辞めるのが寂しかった」と言い切れるか。最も適切な説明は？',options:['ノートをなでた行動は根拠になりうるが、寂しさだけだったとは断定できない。','笑ったので、寂しさは絶対になかった。','下級生の発言から、遥が泣いたことが分かる。'],correct:0,evidence:['l2'],explain:'笑顔とノートをなでる行動には複数の読み方がありうる。本文で支えられる解釈と、断定できない部分を分けて説明しよう。'}]}
+];
+const bridgeCatalog=[...bridgeTasks,...feelingTasks];
+
 const bridgeLabels={reason:'わけ',feeling:'きもちの かわりかた',sequence:'じゅんばん',limit:'文から わかる はんい'};
-function bridgeFind(id){return bridgeTasks.find(t=>t.id===id)||null;}
+function bridgeFind(id){return bridgeCatalog.find(t=>t.id===id)||null;}
 function bridgeEvaluate(t,q,selected,picked){
  if(!t||!q||!t.questions.includes(q)||!Array.isArray(selected)||!Number.isInteger(picked)||picked<0||picked>=q.options.length||!selected.length||new Set(selected).size!==selected.length||!selected.every(id=>t.lines.some(l=>l.id===id)))return null;
  const covered=q.evidence.every(id=>selected.includes(id));return {answer:picked===q.correct,evidence:{covered,exact:covered&&selected.length===q.evidence.length}};
 }
 
-const api={schemaVersion:1,bridgeTasks,bridgeLabels,bridgeFind,bridgeEvaluate,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
+
+const paperEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function bridgePaper(id,kind='problem'){
+ const t=bridgeFind(id);if(!t||!['problem','answer'].includes(kind))return '';
+ const ans=kind==='answer',code='S13-'+t.id,e=paperEsc;
+ let h='<article class="fp-paper sb-paper" data-sb-paper-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　'+(t.band?'きもちの たんてい':'えから おはなしへ')+'</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band||'入門')+' ｜ '+(ans?'解答・指導ガイド':'問題用紙')+'</p></div>';
+ if(!ans)h+='<p class="fp-name">日付：＿＿月＿＿日　名前：＿＿＿＿＿＿＿＿</p><div class="ca-paper-steps"><span><b>1</b> 文に線を引く</span><span><b>2</b> 答えを選ぶ</span><span><b>3</b> 理由を書く・話す</span></div>';
+ if(t.sceneId)h+='<p class="fp-small">同じ場面絵から作った独立した架空の物語です。この用紙は文章だけで解けます。</p>';
+ h+='<h2>本文</h2><div class="ca-paper-lines">'+t.lines.map((l,i)=>'<div class="ca-paper-line" data-sb-paper-line="'+l.id+'"><b>'+(i+1)+'</b><span>'+e(l.text)+'</span></div>').join('')+'</div>';
+ h+=t.questions.map((q,i)=>'<section class="sb-paper-question" data-sb-paper-q="'+q.id+'"><h2>問'+(i+1)+'　'+e(q.prompt)+'</h2>'+(ans?'<p class="sb-paper-correct"><strong>答え：'+String.fromCharCode(65+q.correct)+'</strong>　'+e(q.options[q.correct])+'</p><div class="sb-paper-proof"><div><small>根拠の文</small><strong>'+q.evidence.map(id=>t.lines.findIndex(l=>l.id===id)+1).join('・')+'ばん</strong></div><span aria-hidden="true">→</span><div><small>読み取ったこと</small><strong>'+e(bridgeLabels[q.kind])+'</strong></div></div><p class="sb-paper-explanation">'+e(q.explain)+'</p>':'<div class="sb-paper-options">'+q.options.map((o,j)=>'<p><b>'+String.fromCharCode(65+j)+'</b>　'+e(o)+'</p>').join('')+'</div><div class="sb-paper-reason"><span>根拠の文：＿＿＿＿ばん</span><div>理由：<span class="sb-paper-blank"></span></div></div>')+'</section>').join('');
+ if(ans)h+='<div class="sb-paper-coach"><strong>家庭・授業での声かけ</strong><p>「どの言葉からそう思った？」「ほかの読み方はある？」と尋ねます。答えと根拠を別々に確かめ、本文で説明できる別の表現も認めましょう。</p></div>';
+ return h+'<p class="fp-footer">'+code+' ｜ アプリの教材ID検索で同じ文を練習できます。独自教材・教員レビュー前。</p></article>';
+}
+
+const api={schemaVersion:1,bridgeTasks,feelingTasks,bridgeCatalog,bridgeLabels,bridgeFind,bridgeEvaluate,bridgePaper,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
 })(globalThis);
