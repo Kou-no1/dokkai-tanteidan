@@ -20,6 +20,36 @@ function answered(item,r){return item.q.mode==='objective'?r.answer!==null:count
 function progress(s){return {total:s.set.items.length,answered:s.set.items.filter((x,i)=>answered(x,s.records[i])).length,flagged:s.records.filter(r=>r.flag).length,evidence:s.records.filter(r=>r.selected.length>0).length};}
 function summary(s,E){if(!s||active(s)||!E?.result)return null;const rows=s.set.items.map((item,i)=>{const {p,q}=item,r=s.records[i],done=answered(item,r),result=E.result(q,r.selected,r.answer);return {p,q,r,done,answer:q.mode==='objective'&&done?result.answer:null,evidence:r.selected.length?result.evidence:'unanswered',length:q.mode==='writing'?count(r.draft):null};});const obj=rows.filter(x=>x.q.mode==='objective'),writing=rows.filter(x=>x.q.mode==='writing'),selected=rows.filter(x=>x.r.selected.length);return {rows,total:rows.length,objective:{total:obj.length,answered:obj.filter(x=>x.done).length,correct:obj.filter(x=>x.answer===true).length,incorrect:obj.filter(x=>x.answer===false).length,unanswered:obj.filter(x=>!x.done).length},evidence:{total:rows.length,selected:selected.length,exact:selected.filter(x=>x.evidence==='exact').length,extra:selected.filter(x=>x.evidence==='extra').length,partial:selected.filter(x=>x.evidence==='partial').length,missing:selected.filter(x=>x.evidence==='missing').length,unanswered:rows.length-selected.length},writing:{total:writing.length,answered:writing.filter(x=>x.done).length,within:writing.filter(x=>x.done&&x.length>=x.q.rubric.min&&x.length<=x.q.rubric.max).length,unanswered:writing.filter(x=>!x.done).length},flagged:rows.filter(x=>x.r.flag).length};}
 function check(s,index,criterion){if(!s||active(s)||!Number.isInteger(index)||!Number.isInteger(criterion))return false;const q=s.set.items[index]?.q,r=s.records[index];if(q?.mode!=='writing'||!answered(s.set.items[index],r)||criterion<0||criterion>=q.rubric.criteria.length)return false;r.checks=r.checks.includes(criterion)?r.checks.filter(i=>i!==criterion):[...r.checks,criterion];return true;}
+
+/* Observations are specific to this session, not a diagnosis of ability. */
+const REVIEW_RULES={
+ answer:{label:'答えの読み比べ',tip:'問いの条件を確かめ、選択肢の一部だけで決めず本文と照らし合わせよう。'},
+ evidence:{label:'根拠をつなぐ',tip:'答えを支える文を探し、複数の文が必要か、選んだ文が多すぎないかを確かめよう。'},
+ writing:{label:'記述の字数と構成',tip:'結論、根拠、理由の順で整理し、字数の目安に合わせよう。内容は解答例と観点で自分で確認する。'},
+ flag:{label:'見直し印の問題',tip:'自分で迷ったところを、もう一度本文から考えよう。'},
+ unanswered:{label:'未回答から再開',tip:'時間制限なしで一問ずつ取り組もう。未回答の理由はこの記録からは判断しない。'}
+};
+function reviewPlan(s,E,P,limit=5){
+ const v=summary(s,E);if(!v||!Array.isArray(P))return [];const max=Math.max(0,Math.min(5,Number.isInteger(limit)?limit:5)),used=new Set(),chosen=[],kinds=Object.keys(REVIEW_RULES),evidenceLabel={unanswered:'根拠が未選択',extra:'根拠例を含むが追加の文も選んだ',partial:'根拠例と一部一致',missing:'選んだ文が根拠例と一致しなかった'};
+ const candidates=v.rows.map((x,index)=>{const {q,r,done}=x,notes=[];if(x.answer===false)notes.push({kind:'answer',text:'選択式の答えが一致しなかった'});if(done&&x.evidence!=='exact'&&evidenceLabel[x.evidence]||r.selected.length&&x.evidence!=='exact'&&evidenceLabel[x.evidence])notes.push({kind:'evidence',text:evidenceLabel[x.evidence]});if(q.mode==='writing'&&done&&(x.length<q.rubric.min||x.length>q.rubric.max))notes.push({kind:'writing',text:'記述 '+x.length+'字／目安 '+q.rubric.min+'〜'+q.rubric.max+'字'});if(r.flag)notes.push({kind:'flag',text:'自分で見直し印を付けた'});if(!done)notes.push({kind:'unanswered',text:'未回答（不正解には含めない）'});return {index,x,notes};});
+ function choose(c,kind){if(!c||chosen.length>=max||used.has(c.index))return false;chosen.push({...c,kind});used.add(c.index);return true;}
+ for(const k of kinds){if(chosen.length>=max)break;const c=candidates.find(c=>!used.has(c.index)&&c.notes.some(n=>n.kind===k));choose(c,k);}
+ // More than one suggestion is useful for different skills, but do not fill an empty attempt with repeated blank items.
+ for(const k of ['answer','evidence','writing','flag'])for(const c of candidates){if(chosen.length>=max)break;if(c.notes.some(n=>n.kind===k)&&!chosen.some(v=>v.kind===k&&v.x.q.skill===c.x.q.skill))choose(c,k);}
+ const trialPassages=new Set(s.set.passages.map(p=>p.id)),trialIds=new Set(s.set.items.map(x=>x.q.id)),targets=new Set(),targetPassages=new Set();
+ return chosen.map(({index,x,kind,notes})=>{
+  const {p,q}=x,rule=REVIEW_RULES[kind];
+  // The one-question trial renderer handles paragraph-based texts only.
+  const pool=P.filter(z=>z.grade>=4&&z.paragraphs?.length&&!trialPassages.has(z.id)).flatMap(z=>z.questions.filter(y=>y.skill===q.skill&&y.mode===q.mode&&!trialIds.has(y.id)&&!targets.has(y.id)&&(y.mode!=='writing'||y.rubric?.criteria?.length)).map(y=>({p:z,q:y})));
+  const lengthGap=y=>q.mode==='writing'?Math.abs((q.rubric.min+q.rubric.max)-(y.q.rubric.min+y.q.rubric.max)):0;
+  pool.sort((a,b)=>Number(targetPassages.has(a.p.id))-Number(targetPassages.has(b.p.id))||Number(a.p.grade!==p.grade)-Number(b.p.grade!==p.grade)||Number(a.p.genre!==p.genre)-Number(b.p.genre!==p.genre)||Math.abs(a.p.grade-p.grade)-Math.abs(b.p.grade-p.grade)||lengthGap(a)-lengthGap(b)||a.q.id.localeCompare(b.q.id));
+  // For an unanswered item, finish that item rather than infer a weak skill. For an explicit flag, revisit the marked item.
+  const match=(kind==='unanswered'||kind==='flag')?null:pool[0],target=match||{p,q};targets.add(target.q.id);targetPassages.add(target.p.id);
+  return {index,kind,label:rule.label,tip:rule.tip,skill:q.skill,sourceId:q.id,sourceTitle:p.title,notes:notes.map(n=>n.text),targetId:target.q.id,targetTitle:target.p.title,targetGrade:target.p.grade,targetMode:target.q.mode,same:!match};
+ });
+}
+function startReview(P,id,now){if(!Array.isArray(P)||!Number.isFinite(now))return null;const p=P.find(x=>x.paragraphs?.length&&x.questions.some(q=>q.id===id)),q=p?.questions.find(q=>q.id===id);if(!p||!q||!['objective','writing'].includes(q.mode)||q.mode==='writing'&&!q.rubric?.criteria?.length)return null;return {set:{id:'review-'+q.id,title:'個別復習：'+p.title,passages:[p],items:[{p,q}],minutes:null},timed:false,started:now,deadline:null,ended:null,reason:null,index:0,reviewIndex:0,records:[{answer:null,selected:[],draft:'',flag:false,checks:[]}]};}
+
 function format(seconds){const n=Math.max(0,Math.floor(seconds||0));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
-const api={sets,resolve,start,active,remaining,elapsed,finish,tick,navigate,edit,answered,progress,summary,check,format,count};if(typeof module==='object'&&module.exports)module.exports=api;g.ExamTrial=api;
+const api={sets,resolve,start,active,remaining,elapsed,finish,tick,navigate,edit,answered,progress,summary,check,reviewPlan,startReview,format,count};if(typeof module==='object'&&module.exports)module.exports=api;g.ExamTrial=api;
 })(globalThis);
