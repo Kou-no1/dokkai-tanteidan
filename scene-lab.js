@@ -134,5 +134,47 @@ function bridgePaper(id,kind='problem'){
  return h+'<p class="fp-footer">'+code+' ｜ アプリの教材ID検索で同じ文を練習できます。独自教材・教員レビュー前。</p></article>';
 }
 
-const api={schemaVersion:1,bridgeTasks,feelingTasks,feelingBands,feelingWriting,feelingCount,bridgeCatalog,bridgeLabels,bridgeFind,bridgeEvaluate,bridgePaper,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
+
+/* Evidence maps distinguish exact words from interpretations. A context node is
+   not an additional required answer-key line. */
+const feelingMaps={
+ HF01:{type:'change',notes:['はじめの ことば','かわる きっかけ','おわりの ことば'],nodes:[
+ ['l1','うまく いえるかな','しんぱいしている と よめる'],
+ ['l2','ゆっくりで いいよ','ともだちが おうえんした'],
+ ['l4','できた！','うれしさが つたわる']],limit:'次の はっぴょうも できるかは、まだ わからない。'},
+ HF04:{type:'change',notes:['はじめの ことば','かわる きっかけ','あとで いった ことば'],nodes:[
+ ['l1','もう いやだ','やめたい きもちが うかがえる'],
+ ['l2','いっしょに つくろう','まいが いっしょに やろうと さそった'],
+ ['l3','こんどは おおきいのを したに しよう','もう 一ど ためそうと している']],limit:'とうが もう できたとは かいて いない。'},
+ HF02:{type:'change',notes:['初めの様子','相手がしたこと','その後の言葉・行動'],nodes:[
+ ['l1','手を止めた','色えんぴつがなく困っていると読める'],
+ ['l2','これ、使っていいよ','春が色えんぴつを貸そうとした'],
+ ['l3','ありがとう。助かったよ','助けを受けて安心したと読める']],limit:'春の内心のすべてまで断定することはできない。'},
+ HF05:{type:'change',notes:['初めの会話・情景','出来事の変化','その後の行動・会話'],nodes:[
+ ['l1','外でお弁当を食べたかったな','外での活動ができず残念に思っている'],
+ ['l2','屋内でできる宝探し','別の活動が用意された'],
+ ['l3','この印はどこだろう','宝探しへの興味がうかがえる']],limit:'空が明るくなったという情景だけで、残念さがすべて消えたとはいえない。'},
+ HF03:{type:'complex',notes:['役目への思いを支える表現','相手の発言とそれへの行動','引き継ぐ意思を支える表現'],nodes:[
+ ['l2','ノートの角を何度もなでた','仕事やノートへの思いが残っているとも読める'],
+ ['l3','ノートをそっと相手の前に押し出した','相手の提案を受け入れようとする行動'],
+ ['l4','任せるね。困ったら聞いて','相手に託す意思を示している']],limit:'役目への思いと引き継ぐ意思は両立する。寂しさ一つに断定しない。'},
+ HF06:{type:'complex',notes:['自分の案への思いを支える行動','相手の提案','その後の行動・考え方'],nodes:[
+ ['l2','すぐには自分の紙を外さなかった','自分の案も大切にしたいと読める'],
+ ['l3','どちらかだけじゃなく、組み合わせない？','亮が両方の案を生かす提案をした'],
+ ['l4','この部分なら一緒に使えそう','共同で考える姿勢がうかがえる']],limit:'美咲が自分の案を完全に捨てたとはいえない。亮の内心もすべては分からない。'}
+};
+function feelingMap(id){const t=feelingTasks.find(x=>x.id===id),raw=feelingMaps[id];if(!t||!raw)return null;const q=t.questions[0];return {type:raw.type,notes:raw.notes.slice(),limit:raw.limit,nodes:raw.nodes.map(([line,quote,reading],i)=>({line,number:t.lines.findIndex(x=>x.id===line)+1,quote,reading,label:raw.notes[i],required:q.evidence.includes(line)}))};}
+function writingId(id){return /^HF\d{2}$/.test(id)&&feelingMap(id)?id.replace('HF','HW'):null;}
+function writingTask(id){const source=/^HW\d{2}$/.test(id)?id.replace('HW','HF'):id;const t=feelingTasks.find(x=>x.id===source),map=feelingMap(source);if(!t||!map)return null;return {id:writingId(source),source,t,map,w:feelingWriting(t.questions[0].id),q:t.questions[0]};}
+function renderFeelingMap(id){const m=feelingMap(id);if(!m)return '';const e=paperEsc;return '<section class="hf-map" data-hf-map="'+id+'"><h3>'+(m.type==='complex'?'二つの思い・考えをつなぐ':'心情の変化をたどる')+'</h3><p class="hf-map-note">本文の言葉と、そこから読み取れることを分けて見よう。</p><div class="hf-map-flow">'+m.nodes.map((n,i)=>(i?'<span class="hf-map-arrow" aria-hidden="true">↓</span>':'')+'<div class="hf-map-node" data-hf-line="'+n.line+'"><small>'+e(n.label)+' ｜ '+n.number+'ばん'+(n.required?'・根拠例':'・場面の手がかり')+'</small><div><span>本文</span><strong>「'+e(n.quote)+'」</strong></div><div><span>読み取り</span><p>'+e(n.reading)+'</p></div></div>').join('')+'</div><div class="hf-map-limit"><strong>まだ 決められないこと</strong><p>'+e(m.limit)+'</p></div></section>';}
+function writingPaper(id,kind='problem'){const d=writingTask(id);if(!d||!['problem','answer'].includes(kind))return '';const {t,map,w,q}=d,ans=kind==='answer',e=paperEsc,code='S13-'+d.id,cols=w.max<=70?10:20;
+ let h='<article class="fp-paper hf-writing-paper" data-hw-kind="'+kind+'"><div class="fp-head"><p>まなびたね ｜ 読解探偵団　心情記述</p><h1>'+e(t.title)+'</h1><p>'+code+' ｜ '+e(t.band)+' ｜ '+(ans?'解答・指導ガイド':'問題用紙')+'</p></div>';
+ if(!ans)h+='<p class="fp-name">日付：＿＿月＿＿日　名前：＿＿＿＿＿＿＿＿</p>';
+ h+='<h2>本文</h2><div class="ca-paper-lines">'+t.lines.map((l,i)=>'<div class="ca-paper-line'+(ans&&q.evidence.includes(l.id)?' ca-paper-evidence':'')+'" data-hw-source="'+l.id+'"><b>'+(i+1)+'</b><span>'+e(l.text)+'</span></div>').join('')+'</div><h2>問い</h2><p>'+e(w.prompt)+'（目安 '+w.min+'〜'+w.max+'字）</p>';
+ if(ans){h+=renderFeelingMap(t.id)+'<h2>解答例（'+feelingCount(w.sample)+'字）</h2><p class="hf-sample">'+e(w.sample)+'</p><h2>自己確認の観点</h2><ul class="hf-checklist">'+w.checks.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul><p class="fp-small">本文で支えられる別の表現も認めましょう。字数は目安で、内容の自動採点・能力判定はしません。</p>';}
+ else{h+='<h2>根拠・構成メモ</h2><div class="hf-paper-notes">'+map.notes.map((n,i)=>'<div><strong>'+(i+1)+' '+e(n)+'</strong><p>文の番号：＿＿＿</p><div class="hf-note-blank"></div></div>').join('')+'</div><h2>自分の 言葉で 書こう</h2><div class="hf-cells" data-hw-cols="'+cols+'" style="--hf-cols:'+cols+'">'+Array.from({length:w.max},(_,i)=>'<span class="hf-cell"'+((i+1)%cols===0?' data-count="'+(i+1)+'"':'')+'></span>').join('')+'</div><p class="fp-small">句読点も一マス。空白を除く字数は目安です。読み返して、根拠と気持ちがつながっているか確認しよう。</p>';}
+ return h+'<p class="fp-footer">'+code+' ｜ 教材IDから同じ記述練習へ。独自教材・教員レビュー前。</p></article>';
+}
+
+const api={schemaVersion:1,feelingMap,renderFeelingMap,writingId,writingTask,writingPaper,bridgeTasks,feelingTasks,feelingBands,feelingWriting,feelingCount,bridgeCatalog,bridgeLabels,bridgeFind,bridgeEvaluate,bridgePaper,tasks,find,evaluate,sourceText,assetManifest,evidenceRegion,decodePart,loadBase64,loadBytes,loadImage,discardImage};if(typeof module==='object'&&module.exports)module.exports=api;g.SceneLab=api;
 })(globalThis);
