@@ -301,3 +301,6 @@ body.print-studio .wlp-paper .wlp-header{display:block!important;position:static
 .contrast .cf-office,.contrast .cf-office-door,.contrast .cf-office-continue,.contrast .cf-file,.contrast .cf-story-route{border-color:currentColor}.contrast .cf-file-tab,.contrast .cf-story-dots span[data-done=true]{background:#12232c;color:#fff}.contrast .cf-office-mark{background:#12232c;color:#fff}
 @media(max-width:600px){.cf-office-doors{grid-template-columns:1fr}.cf-office-metrics{gap:.3rem}.cf-office-metrics>div{padding:.45rem}.cf-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-office-continue button{width:100%}}
 @media(max-width:380px){.large .cf-office-metrics{grid-template-columns:1fr}}
+
+/* Preserve visible keyboard focus after filtering; avoid focus being hidden under the header. */
+.cf-filter button{scroll-margin-block:1rem}.cf-board-slot button:focus-visible,.cf-office-door:focus-visible,.cf-filter button:focus-visible{outline-offset:3px}.cf-write-copy{max-width:100%}
