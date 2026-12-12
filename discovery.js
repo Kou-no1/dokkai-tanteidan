@@ -7,7 +7,7 @@ function compare(p,q,selected,answer,E){if(!p?.segments||!q||!E?.result)return n
  const order=new Map(p.segments.map((s,i)=>[s.id,i]));const sort=ids=>ids.slice().sort((a,b)=>(order.get(a)??Infinity)-(order.get(b)??Infinity));
  const choices=sets.map((ids,i)=>{const example=sort([...new Set(ids)]),shared=example.filter(id=>own.includes(id)),missing=example.filter(id=>!own.includes(id)),additional=own.filter(id=>!example.includes(id));return {index:i,example,shared,missing,additional};});
  // Select an exact example first, then any completely covered example; otherwise choose the closest partial example.
- choices.sort((a,b)=>Number(b.missing.length===0)-Number(a.missing.length===0)||(a.missing.length+a.additional.length)-(b.missing.length+b.additional.length)||b.shared.length-a.shared.length||a.index-b.index);
+ choices.sort((a,b)=>Number(b.missing.length===0)-Number(a.missing.length===0)||Number(b.shared.length>0)-Number(a.shared.length>0)||(a.missing.length+a.additional.length)-(b.missing.length+b.additional.length)||b.shared.length-a.shared.length||a.index-b.index);
  const best=choices[0]||null;
  return {answer:r.answer,evidence:r.evidence,mode:q.mode,own,best,alternatives:choices.length};
 }
