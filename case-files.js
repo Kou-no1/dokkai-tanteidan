@@ -260,5 +260,172 @@ function writingReady(s){return !!s&&s.phase==='draft'&&s.selected.length>0&&wri
 function writingSubmit(s,E){if(!writingReady(s)||!E?.result)return s;const count=writingCount(s.draft),snapshot={draft:s.draft,notes:s.notes.slice(),selected:s.selected.slice(),count,within:count>=s.q.rubric.min&&count<=s.q.rubric.max,evidence:E.result(s.q,s.selected,null).evidence};return {...s,phase:'review',first:s.first||snapshot,latest:snapshot,checks:[],round:s.round+1};}
 function writingRevise(s){return s?.phase==='review'?{...s,phase:'draft',checks:[]}:s;}
 function writingResult(s){if(s?.phase!=='review'||!s.latest)return null;return {first:s.first,latest:s.latest,round:s.round,checks:s.checks.slice(),sample:s.q.rubric.sample,criteria:s.q.rubric.criteria.slice()};}
-const api={cases,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
+// Framing stories are fictional, separate from original source texts.
+const storyDefs=[
+ {
+  "id": "ST01",
+  "grade": "小1〜2",
+  "title": "はじめての たんてい",
+  "intro": "たんていじむしょから はじめての おてがみが とどいた。がっこうの ちいさな なぞを しらべて、みつけたことを つたえよう。",
+  "ending": "三つの しらべものを おえたね。じゅんばんや きまりを、ことばから たしかめる たんていの だいいっぽだ！",
+  "chapters": [
+   {
+    "caseId": "CF01",
+    "title": "あさの しらべもの",
+    "intro": "あさの できごとが かかれた ファイルを ひらこう。",
+    "after": "ひとつめの ファイルを しらべおえたよ。つぎは ほんに つかう どうぐだ。"
+   },
+   {
+    "caseId": "CF07",
+    "title": "ほんの どうぐ",
+    "intro": "どうぐの つかいかたが かいてある。じゅんばんを たしかめよう。",
+    "after": "どうぐの ファイルを しらべたね。こんどは としょしつの おしらせだ。"
+   },
+   {
+    "caseId": "CF08",
+    "title": "としょしつの きまり",
+    "intro": "としょしつの おしらせを よんで、きまりを しらべよう。",
+    "after": "としょしつの しらべものも おわったよ。"
+   }
+  ]
+ },
+ {
+  "id": "ST02",
+  "grade": "小2〜3",
+  "title": "発見ノートをつくろう",
+  "intro": "学校の発見ノートに、友だちの行動や身近な工夫を集めることになった。三つの記録から、新しい発見を探そう。",
+  "ending": "三つの記録を読み、行動の理由や工夫に目を向けたね。身近な場所にも、まだ発見がありそうだ。",
+  "chapters": [
+   {
+    "caseId": "CF02",
+    "title": "まどの そばの なぞ",
+    "intro": "はちについての きろくが とどいたよ。なぜ そうしたのか しらべよう。",
+    "after": "はちの きろくを しらべたね。つぎは はっけんノートだ。"
+   },
+   {
+    "caseId": "CF03",
+    "title": "校庭の記録",
+    "intro": "発見ノートの持ち主に何があったのか、記録を読もう。",
+    "after": "校庭のファイルを調べ終えた。次は静かな図書室の記録だ。"
+   },
+   {
+    "caseId": "CF09",
+    "title": "図書室の工夫",
+    "intro": "図書室で行われた工夫について、文章から調べよう。",
+    "after": "図書室の工夫も調査できた。"
+   }
+  ]
+ },
+ {
+  "id": "ST03",
+  "grade": "小4〜5",
+  "title": "みんなに伝わる文化祭",
+  "intro": "探偵団に、学校行事を支える読み取りの依頼が来た。案内と練習、展示の地図にまつわる記録を順に調べよう。",
+  "ending": "三つの報告がそろった。人の行動の変化や伝え方の工夫を、文章のつながりから考える調査だった。",
+  "chapters": [
+   {
+    "caseId": "CF04",
+    "title": "案内図の調査",
+    "intro": "初めて訪れる人の案内図を題材に、困りごとと工夫を調べる。",
+    "after": "案内図の調査が終わった。音楽会の記録が届いた。"
+   },
+   {
+    "caseId": "CF10",
+    "title": "音楽会の記録",
+    "intro": "音楽会に向けた練習の記録を調べ、人物の考えを読み取ろう。",
+    "after": "音楽会の記録を調べ終えた。最後は展示会の地図だ。"
+   },
+   {
+    "caseId": "CF11",
+    "title": "二つの地図",
+    "intro": "展示会で使う二つの地図について調査しよう。",
+    "after": "展示会の地図の調査も終わった。"
+   }
+  ]
+ },
+ {
+  "id": "ST04",
+  "grade": "小5〜6",
+  "title": "まちの調査委員会",
+  "intro": "まちをもっと使いやすくするための調査資料が届いた。提案と調査結果、写真の記事を読んで、どこまで分かるかを考えよう。",
+  "ending": "三つの調査を終えた。提案を比べ、資料から言えることとまだ分からないことを区別する視点を、次の調査にも生かそう。",
+  "chapters": [
+   {
+    "caseId": "CF05",
+    "title": "図書委員の提案",
+    "intro": "図書室を使いやすくする案を読み比べよう。",
+    "after": "提案の資料を調べ終えた。次は公園のアンケートだ。"
+   },
+   {
+    "caseId": "CF06",
+    "title": "公園のアンケート",
+    "intro": "ベンチについて、調査資料と計画を照らし合わせよう。",
+    "after": "公園の資料を調べ終えた。最後は写真についての記事だ。"
+   },
+   {
+    "caseId": "CF12",
+    "title": "写真と紹介文",
+    "intro": "観察メモと紹介文を読み、確かめられる範囲を調べよう。",
+    "after": "写真と紹介文の調査も終わった。"
+   }
+  ]
+ },
+ {
+  "id": "ST05",
+  "grade": "小5・発展",
+  "title": "情報検証チーム",
+  "intro": "探偵団に、情報を確かめる特別な依頼が来た。元のお知らせ、観察記録、二人の筆者の文章を比べて調べよう。",
+  "ending": "三つの検証を終えた。元の資料に戻り、事実・意見・推測・主張を分けて考える力を、日常でも使ってみよう。",
+  "chapters": [
+   {
+    "caseId": "CF13",
+    "title": "お知らせの検証",
+    "intro": "元のお知らせと作問者が作ったAI回答例を照合する依頼だ。",
+    "after": "お知らせの検証が終わった。次は花壇の記録だ。"
+   },
+   {
+    "caseId": "CF14",
+    "title": "観察記録の検証",
+    "intro": "花壇の観察記録と三人の話を読み比べよう。",
+    "after": "花壇の記録を調べ終えた。二人の筆者の提案が届いた。"
+   },
+   {
+    "caseId": "CF15",
+    "title": "二人の提案",
+    "intro": "広場を使う人について、二つの文章を読み比べよう。",
+    "after": "二つの文章の調査も終わった。"
+   }
+  ]
+ },
+ {
+  "id": "ST06",
+  "grade": "小6・発展",
+  "title": "データ捜査本部",
+  "intro": "数字の記録を読み解く三つの依頼が届いた。グラフ、実験の表、時刻表のそれぞれを、条件と一緒に調べよう。",
+  "ending": "三つのデータ調査がそろった。数値を読むだけでなく、条件や限界を確かめることも大切な調査の方法だ。",
+  "chapters": [
+   {
+    "caseId": "CF16",
+    "title": "グラフの検証",
+    "intro": "同じ数値を使った二つのグラフを比べる依頼だ。",
+    "after": "グラフの調査が終わった。次は理科の実験記録だ。"
+   },
+   {
+    "caseId": "CF17",
+    "title": "実験の記録",
+    "intro": "条件と温度の記録を見比べて、公平な調査を考えよう。",
+    "after": "実験記録の調査が終わった。最後は見学の時刻表だ。"
+   },
+   {
+    "caseId": "CF18",
+    "title": "見学の計画",
+    "intro": "条件と時刻表を照らし合わせ、見学計画を調べよう。",
+    "after": "見学計画の調査も終わった。"
+   }
+  ]
+ }
+];
+function storyCatalog(P,history=[]){const records=Array.isArray(history)?history:[];return storyDefs.flatMap(d=>{const entries=d.chapters.map(ch=>resolve(P,ch.caseId));if(entries.some(x=>!x))return [];const raw=records.find(r=>r?.id===d.id)?.completed,completed=new Set(Array.isArray(raw)?raw:[]);const chapters=d.chapters.map((ch,i)=>({...ch,c:entries[i].c,p:entries[i].p,done:completed.has(ch.caseId)}));return [{...d,chapters,done:chapters.filter(x=>x.done).length,total:chapters.length,next:chapters.find(x=>!x.done)?.caseId||null}];});}
+function storyRemember(P,history,id,s){const old=Array.isArray(history)?history:[],route=storyCatalog(P,old).find(x=>x.id===id),report=summary(s);if(!route||!report||!route.chapters.some(ch=>ch.caseId===report.id)||!restore(P,report)||route.chapters.some(ch=>ch.caseId===report.id&&ch.done))return old;const completed=route.chapters.filter(ch=>ch.done||ch.caseId===report.id).map(ch=>ch.caseId);return [...old.filter(r=>r?.id!==id),{id,completed}];}
+const api={cases,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,storyCatalog,storyRemember};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
 })(globalThis);
