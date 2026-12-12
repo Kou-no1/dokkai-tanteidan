@@ -6,10 +6,16 @@ const cases=[
  {id:'CF03',source:'S13-T47',title:'発見ノートの変化',mission:'見つけたことと、人物の気持ちや行動の変化を調べよう。'},
  {id:'CF04',source:'S13-T52',title:'案内図の工夫を調べよ',mission:'説明文から工夫とその理由を読み取ろう。'},
  {id:'CF05',source:'S13-T09',title:'図書委員の二つの提案',mission:'二つの提案と筆者の考えを比べよう。'},
- {id:'CF06',source:'S13-T11',title:'公園ベンチの調査報告',mission:'資料AとBから、分かることとまだ分からないことを調べよう。'}
+ {id:'CF06',source:'S13-T11',title:'公園ベンチの調査報告',mission:'資料AとBから、分かることとまだ分からないことを調べよう。'},
+ {id:'CF07',source:'S13-T02',title:'しおりの つくりかた',mission:'なにを つかい、どんな じゅんばんで つくるか しらべよう。'},
+ {id:'CF08',source:'S13-T04',title:'ほんを かえす はこの なぞ',mission:'ほんを かりる ときと かえす ときの きまりを たしかめよう。'},
+ {id:'CF09',source:'S13-T50',title:'静かな図書室のひみつ',mission:'二つの工夫と、その工夫でできることを調べよう。'},
+ {id:'CF10',source:'S13-T51',title:'音がそろった理由',mission:'ひろの考えと行動がどう変わったかを調べよう。'},
+ {id:'CF11',source:'S13-T15',questionIds:['S13-T15-Q1','S13-T15-Q2','S13-T15-Q3'],title:'二つの地図のひみつ',mission:'地図を作り直したきっかけと、真琴の考えの変化を調べよう。'},
+ {id:'CF12',source:'S13-T12',title:'写真一枚でどこまで分かる？',mission:'二つの資料を比べ、事実と推測を区別しよう。'}
 ];
-function resolve(P,id){const c=cases.find(x=>x.id===id),p=c&&P.find(x=>x.id===c.source);if(!p||p.questions?.length!==3||p.sources||p.paragraphs||!p.questions.every(q=>q.mode==='objective'&&q.options?.length>=2&&q.evidence?.length&&Number.isInteger(q.correct)))return null;return {c,p,items:p.questions};}
-function catalog(P){return cases.map(c=>resolve(P,c.id)).filter(Boolean);}
+function resolve(P,id){const c=cases.find(x=>x.id===id),p=c&&Array.isArray(P)&&P.find(x=>x.id===c.source);if(!p||!Array.isArray(p.questions)||!Array.isArray(p.segments)||p.sources||p.paragraphs)return null;const items=c.questionIds?c.questionIds.map(qid=>p.questions.find(q=>q.id===qid)):p.questions;if(items.length!==3||new Set(items.map(q=>q?.id)).size!==3||!items.every(q=>q?.mode==='objective'&&q.options?.length>=2&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.options.length&&Array.isArray(q.evidence)&&q.evidence.length&&q.evidence.every(set=>Array.isArray(set)&&set.length&&set.every(id=>p.segments.some(s=>s.id===id)))))return null;return {c,p,items};}
+function catalog(P,grade='all'){if(grade!=='all'&&(!Number.isInteger(grade)||grade<1||grade>6))return [];return cases.map(c=>resolve(P,c.id)).filter(x=>x&&(grade==='all'||x.p.grade===grade)).sort((a,b)=>a.p.grade-b.p.grade||a.c.id.localeCompare(b.c.id));}
 function start(P,id){const x=resolve(P,id);if(!x)return null;return {...x,index:0,phase:'evidence',selected:[],answer:null,results:[]};}
 function edit(s,kind,value){if(!s||s.phase==='summary'||s.phase==='result')return s;if(kind==='clue'&&s.phase==='evidence'&&s.p.segments.some(x=>x.id===value))return {...s,selected:s.selected.includes(value)?s.selected.filter(x=>x!==value):[...s.selected,value]};if(kind==='next'&&s.phase==='evidence'&&s.selected.length)return {...s,phase:'choice'};if(kind==='answer'&&s.phase==='choice'&&Number.isInteger(value)&&value>=0&&value<s.items[s.index].options.length)return {...s,answer:value};if(kind==='back'&&s.phase==='choice')return {...s,phase:'evidence'};return s;}
 function check(s,E){if(!s||s.phase!=='choice'||!s.selected.length||s.answer===null||!E?.result)return s;const q=s.items[s.index],r=E.result(q,s.selected,s.answer);return {...s,phase:'result',results:[...s.results,{qid:q.id,selected:[...s.selected],answer:s.answer,correct:r.answer,evidence:r.evidence}]};}
