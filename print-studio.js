@@ -70,10 +70,11 @@ function visualModel(p){
   return {kind:p.genre==='物語'?'story':'structure',title:p.genre==='物語'?'人物の心情・見方の変化':'文章の組み立てを図で確かめる',note:'本文に基づく整理例です。数字は根拠となるまとまりの番号。気持ちやまとめ方を一つに決めるものではありません。',nodes:p.paragraphs.map((par,i)=>({id:par.id,role:par.role,summary:par.summary,focus:focus[i]||'',ids:par.segmentIds.slice()}))};
  }
  if(p.pairedTexts&&p.viewpoints)return {kind:'viewpoints',title:'二人の筆者の考えを比べる',...p.viewpoints,note:'本文に基づく整理の一例です。筆者の考えの違いと、根拠から分かる共通点を確かめましょう。'};
- if(p.course!=='aptitude')return null;
+ if(p.course!=='aptitude'&&!p.finalCase)return null;
  const d=p.sources?.find(x=>x.kind==='table'||x.kind==='bar');if(!d||!Array.isArray(d.rows))return null;
  const rows=d.rows,ids=d.segmentIds,build=(title,columns,values,note)=>({kind:'comparison',title,columns,rows:values.map((cells,i)=>({id:ids[i],cells})),note});
  switch(p.id){
+ case 'S13-T77':return build('入場回数と初回人数を区別する',['時間帯','入場回数','再入場回数','初回人数'],rows.map(r=>[r[0],r[1]+' 回',r[2]+' 回',(r[1]-r[2])+' 人']),'入場回数−再入場回数＝初回人数。合計72回、再入場12回、初回60人。再入場した実人数・同時にいた人数・案内板の効果は断定できない。');
  case 'S13-T32':return build('必要な量と不足分を比べる',['曜日','雨水量','水道水の不足分'],rows.map(r=>[r[0],r[1]+' L',Math.max(0,60-r[1])+' L']), '必要量60 L。各日の記録から翌朝まで量が変わらないと仮定。60−雨水量（不足しない場合は0）。実際の使用量は別に記録する。');
  case 'S13-T33':return build('人数の変化を比べる',['学年','月曜 → 木曜','増減'],rows.map(r=>[r[0],r[1]+' → '+r[2]+' 人',signed(r[2]-r[1])+' 人']), '変化＝木曜日−月曜日。延べ入室者数であり貸出冊数ではない。二日間だけでは紹介カードの効果を断定できない。');
  case 'S13-T34':return build('三つの条件を一つずつ照合',['会場','90席以上','12,000円以内','10時まで'],rows.map(r=>[r[0],r[1]+'席 '+mark(r[1]>=90),r[2]+'円 '+mark(r[2]<=12000),r[3]+' '+mark(clockMinutes(r[3])<=600)]),'三条件すべてを満たす候補を選ぶ。値は資料B、条件は資料A。○・×は色ではなく文字で区別する。');
