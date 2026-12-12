@@ -227,3 +227,36 @@ body.print-studio .wlp-paper .wlp-header{display:block!important;position:static
 
 /* Four freely selectable exam levels, no dropdown. */
 .trial-level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;margin:1rem 0}.trial-level-btn{display:grid;gap:.3rem;text-align:center;min-width:0;min-height:72px;padding:.7rem .4rem;border-radius:12px}.trial-level-btn strong{font-size:1.16rem}.trial-level-btn small{font-weight:500;overflow-wrap:anywhere}.trial-level-btn[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}.trial-level-section h2 small{font-weight:500;font-size:.72em}.trial-set h3{overflow-wrap:anywhere}.trial-set-facts{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.trial-set-facts span{border:1px solid var(--line);padding:.3rem .5rem;border-radius:8px;font-weight:700;background:var(--paper)}.trial-set .stack button{text-align:center;min-height:48px}.trial-level-section{scroll-margin-top:1rem}@media(max-width:620px){.trial-level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trial-level-btn:last-child{grid-column:1/-1}}
+
+/* Normal reading screens use the hero's navy, cream and gold palette. */
+.discovery-steps{display:grid;grid-template-columns:repeat(var(--discovery-cols),minmax(0,1fr));gap:.5rem}
+.discovery-steps .step{display:grid;grid-template-columns:2rem minmax(0,1fr);grid-template-areas:"number label" "number state";align-items:center;column-gap:.55rem;border-radius:12px;padding:.6rem;min-height:64px;overflow-wrap:anywhere}
+.discovery-step-number{grid-area:number;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid currentColor;font-size:.9rem;font-weight:800}
+.discovery-step-label{grid-area:label;font-weight:700;line-height:1.35}
+.discovery-step-state{grid-area:state;font-size:.67rem;color:inherit;line-height:1.35}
+.discovery-steps .step.current .discovery-step-number{background:var(--accent);color:var(--navy);border-color:var(--accent)}
+.discovery-layout .discovery-passage,.discovery-layout .discovery-work{border-top:4px solid var(--navy)}
+.discovery-layout .discovery-work{border-top-color:var(--teal)}
+.discovery-task-label{font-variant-numeric:tabular-nums}
+.discovery-memo{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;background:var(--white);padding:.75rem;margin:.75rem 0 1rem}
+.discovery-memo>div{display:flex;gap:.5rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.discovery-count{border:1px solid var(--navy);background:var(--accent);color:var(--navy);border-radius:8px;padding:.15rem .65rem;font-weight:800;font-variant-numeric:tabular-nums}
+.discovery-memo p{margin:.35rem 0;overflow-wrap:anywhere}
+.discovery-memo small{display:block;font-size:.77rem}
+.discovery-result{border-top:1px solid var(--line);margin:.9rem 0;padding-top:.8rem}
+.discovery-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.discovery-outcome{min-width:0;border:1px solid var(--line);border-top:3px solid var(--navy);background:var(--white);border-radius:10px;padding:.75rem;color:var(--ink)}
+.discovery-outcome[data-discovery-answer="match"],.discovery-outcome[data-discovery-evidence="exact"]{border-top-color:var(--teal)}
+.discovery-outcome[data-discovery-answer="review"],.discovery-outcome[data-discovery-evidence="partial"],.discovery-outcome[data-discovery-evidence="missing"],.discovery-outcome[data-discovery-evidence="extra"]{border-top-color:#966515}
+.discovery-outcome p{margin:.35rem 0 0;line-height:1.55;font-size:.9rem}
+.discovery-outcome .eyebrow{margin:0 0 .4rem;font-size:.72rem}
+.discovery-outcome strong{overflow-wrap:anywhere}
+.discovery-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-top:.7rem}
+.discovery-compare>div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:.55rem;min-width:0}
+.discovery-compare span,.discovery-compare strong{display:block;overflow-wrap:anywhere}
+.discovery-compare span{font-size:.73rem;color:var(--muted)}
+.discovery-note{font-size:.78rem;margin:.6rem 0 0}
+.contrast .discovery-outcome,.contrast .discovery-memo,.contrast .discovery-compare>div{border-color:currentColor}
+@media(max-width:650px){.discovery-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.discovery-steps .step{padding:.4rem;column-gap:.4rem;grid-template-columns:1.6rem minmax(0,1fr)}.discovery-step-number{width:1.6rem;height:1.6rem}.discovery-result-grid{grid-template-columns:1fr}}
+@media(max-width:360px){.large .discovery-steps,.large .discovery-compare{grid-template-columns:1fr}}
+@media print{.discovery-steps,.discovery-task-label,.discovery-memo{display:none!important}.discovery-outcome,.discovery-compare>div{break-inside:avoid}}
