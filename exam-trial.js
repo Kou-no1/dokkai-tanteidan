@@ -1,12 +1,220 @@
 /* Independent practice sessions. No storage or network access; time source injected for tests. */
 (function(g){'use strict';
+const levels=[
+  {
+    "id": "basic",
+    "label": "基礎",
+    "subtitle": "700字前後から",
+    "description": "短めの長文で、問いと根拠を対応させる練習。まずは時間制限なしでもOK。"
+  },
+  {
+    "id": "standard",
+    "label": "標準",
+    "subtitle": "1,500〜1,800字級",
+    "description": "文章の中心や人物の心情を読み、条件に合う記述にも挑戦。"
+  },
+  {
+    "id": "advanced",
+    "label": "発展",
+    "subtitle": "1,700〜2,900字級",
+    "description": "複数の根拠、前後の関係、筆者の考えを比較して整理する。"
+  },
+  {
+    "id": "hard",
+    "label": "難関",
+    "subtitle": "3,000字級・総合",
+    "description": "複雑な論証や人物の変化、140〜200字の記述まで扱う。"
+  }
+];
 const sets=[
- {id:'ET01',title:'説明文・情報の限界',passageIds:['S13-T73'],minutes:20},
- {id:'ET02',title:'物語文・心情と表現',passageIds:['S13-T74'],minutes:20},
- {id:'ET03',title:'長文2本文・総合実戦',passageIds:['S13-T73','S13-T74'],minutes:40}
+  {
+    "id": "ET01",
+    "level": "hard",
+    "title": "説明文・情報の限界",
+    "passageIds": [
+      "S13-T73"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "ET02",
+    "level": "hard",
+    "title": "物語文・心情と表現",
+    "passageIds": [
+      "S13-T74"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "ET03",
+    "level": "hard",
+    "title": "長文2本文・総合実戦",
+    "passageIds": [
+      "S13-T73",
+      "S13-T74"
+    ],
+    "minutes": 40
+  },
+  {
+    "id": "ET04",
+    "level": "basic",
+    "title": "説明文・道具と工夫",
+    "passageIds": [
+      "S13-T29"
+    ],
+    "minutes": 8
+  },
+  {
+    "id": "ET05",
+    "level": "basic",
+    "title": "物語文・人物の気持ち",
+    "passageIds": [
+      "S13-T30"
+    ],
+    "minutes": 8
+  },
+  {
+    "id": "ET06",
+    "level": "basic",
+    "title": "説明文・記録を読む",
+    "passageIds": [
+      "S13-T31"
+    ],
+    "minutes": 8
+  },
+  {
+    "id": "ET07",
+    "level": "basic",
+    "title": "基礎総合・説明文と物語",
+    "passageIds": [
+      "S13-T29",
+      "S13-T30"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "ET08",
+    "level": "standard",
+    "title": "物語文・時計の意味",
+    "passageIds": [
+      "S13-T55"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "ET09",
+    "level": "standard",
+    "title": "説明文・余白の意味",
+    "passageIds": [
+      "S13-T56"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "ET10",
+    "level": "standard",
+    "title": "説明文・数字と人",
+    "passageIds": [
+      "S13-T57"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "ET11",
+    "level": "standard",
+    "title": "物語文・地図と心情",
+    "passageIds": [
+      "S13-T62"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "ET12",
+    "level": "standard",
+    "title": "説明文・伝統と変化",
+    "passageIds": [
+      "S13-T65"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "ET13",
+    "level": "standard",
+    "title": "標準総合・心情と要旨",
+    "passageIds": [
+      "S13-T55",
+      "S13-T56"
+    ],
+    "minutes": 28
+  },
+  {
+    "id": "ET14",
+    "level": "advanced",
+    "title": "説明文・模型と限界",
+    "passageIds": [
+      "S13-T64"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "ET15",
+    "level": "advanced",
+    "title": "物語文・一拍の意味",
+    "passageIds": [
+      "S13-T68"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "ET16",
+    "level": "advanced",
+    "title": "物語文・橋と心情",
+    "passageIds": [
+      "S13-T69"
+    ],
+    "minutes": 17
+  },
+  {
+    "id": "ET17",
+    "level": "advanced",
+    "title": "物語文・灯りと描写",
+    "passageIds": [
+      "S13-T70"
+    ],
+    "minutes": 19
+  },
+  {
+    "id": "ET18",
+    "level": "advanced",
+    "title": "物語文・ページと視点",
+    "passageIds": [
+      "S13-T71"
+    ],
+    "minutes": 19
+  },
+  {
+    "id": "ET19",
+    "level": "advanced",
+    "title": "説明文・便利さと論証",
+    "passageIds": [
+      "S13-T72"
+    ],
+    "minutes": 19
+  },
+  {
+    "id": "ET20",
+    "level": "advanced",
+    "title": "発展総合・心情と論証",
+    "passageIds": [
+      "S13-T69",
+      "S13-T64"
+    ],
+    "minutes": 33
+  }
 ];
 const count=v=>Array.from(String(v??'').replace(/\s/gu,'')).length;
 function resolve(P,id){const set=sets.find(x=>x.id===id);if(!set||!Array.isArray(P))return null;const passages=set.passageIds.map(id=>P.find(p=>p.id===id));if(passages.some(p=>!p?.paragraphs?.length||!p.questions?.length||p.questions.some(q=>!['objective','writing'].includes(q.mode))))return null;const items=passages.flatMap(p=>p.questions.map(q=>({p,q})));if(new Set(items.map(x=>x.q.id)).size!==items.length)return null;return {...set,passages,items};}
+function catalog(P,level='all'){if(level!=='all'&&!levels.some(x=>x.id===level))return [];return sets.filter(x=>level==='all'||x.level===level).map(x=>resolve(P,x.id)).filter(Boolean).map(t=>({id:t.id,level:t.level,title:t.title,minutes:t.minutes,passageIds:t.passages.map(p=>p.id),titles:t.passages.map(p=>p.title),grades:[...new Set(t.passages.map(p=>p.grade))].sort((a,b)=>a-b),characters:t.passages.reduce((n,p)=>n+p.segments.reduce((sum,s)=>sum+count(s.text),0),0),total:t.items.length,objective:t.items.filter(x=>x.q.mode==='objective').length,writing:t.items.filter(x=>x.q.mode==='writing').length}));}
 function start(P,id,timed,now){const set=resolve(P,id);if(!set||typeof timed!=='boolean'||!Number.isFinite(now))return null;return {set,timed,started:now,deadline:timed?now+set.minutes*60000:null,ended:null,reason:null,index:0,reviewIndex:0,records:set.items.map(()=>({answer:null,selected:[],draft:'',flag:false,checks:[]}))};}
 const active=s=>!!s&&s.ended===null;
 function remaining(s,now){if(!s?.timed)return null;return Math.max(0,Math.ceil((s.deadline-(s.ended??now))/1000));}
@@ -51,5 +259,5 @@ function reviewPlan(s,E,P,limit=5){
 function startReview(P,id,now){if(!Array.isArray(P)||!Number.isFinite(now))return null;const p=P.find(x=>x.paragraphs?.length&&x.questions.some(q=>q.id===id)),q=p?.questions.find(q=>q.id===id);if(!p||!q||!['objective','writing'].includes(q.mode)||q.mode==='writing'&&!q.rubric?.criteria?.length)return null;return {set:{id:'review-'+q.id,title:'個別復習：'+p.title,passages:[p],items:[{p,q}],minutes:null},timed:false,started:now,deadline:null,ended:null,reason:null,index:0,reviewIndex:0,records:[{answer:null,selected:[],draft:'',flag:false,checks:[]}]};}
 
 function format(seconds){const n=Math.max(0,Math.floor(seconds||0));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
-const api={sets,resolve,start,active,remaining,elapsed,finish,tick,navigate,edit,answered,progress,summary,check,reviewPlan,startReview,format,count};if(typeof module==='object'&&module.exports)module.exports=api;g.ExamTrial=api;
+const api={levels,sets,resolve,catalog,start,active,remaining,elapsed,finish,tick,navigate,edit,answered,progress,summary,check,reviewPlan,startReview,format,count};if(typeof module==='object'&&module.exports)module.exports=api;g.ExamTrial=api;
 })(globalThis);
