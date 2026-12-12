@@ -547,5 +547,98 @@ const artworkPlan=[
 ];
 const artworkReady={}; // No illustration files have been delivered or reviewed yet.
 function artwork(id,registered=artworkReady){const plan=artworkPlan.find(p=>p.id===id);if(!plan)return null;const row=registered&&Object.hasOwn(registered,id)?registered[id]:null,expected='case-'+id.toLowerCase()+'.webp';const ready=!!row&&row.approved===true&&row.path===expected&&row.width===960&&row.height===540&&Number.isInteger(row.bytes)&&row.bytes>0&&row.bytes<=160000&&typeof row.source==='string'&&row.source.trim().length>0&&row.rightsChecked===true&&row.answerLeakChecked===true;return {...plan,path:expected,ready};}
-const api={cases,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
+// Fictional, fixed procedural guides: no answer-dependent feedback, AI, or personal data.
+const cast=[
+ {
+  "id": "koto",
+  "name": "コト",
+  "role": "調査の案内役",
+  "mark": "読",
+  "intro": "問いを読み、何を調べるか一緒に確かめる案内役。",
+  "lowRole": "よむ かかり",
+  "design": "落ち着いたネイビーの短い上着、クリーム色のシャツ、丸い小さな眼鏡、手に閉じた手帳。明るく穏やかな子どもの探偵。"
+ },
+ {
+  "id": "shirube",
+  "name": "しるべ",
+  "role": "根拠を探す係",
+  "mark": "探",
+  "intro": "本文や資料に戻り、手がかりを見つける方法を案内する。",
+  "lowRole": "てがかり かかり",
+  "design": "深い青緑のベスト、ゴールドの小さなルーペのペンダント、短い髪、穏やかな好奇心のある子どもの探偵。"
+ },
+ {
+  "id": "tsuzuri",
+  "name": "つづり",
+  "role": "報告書をまとめる係",
+  "mark": "記",
+  "intro": "考えを整理し、自分の言葉で説明する方法を案内する。",
+  "lowRole": "まとめる かかり",
+  "design": "クリーム色のカーディガンにネイビーの襟、金色の細い鉛筆、閉じたノート、親しみやすい子どもの探偵。"
+ }
+];
+const guideMessages={
+ "office": [
+  "koto",
+  "ようこそ！ じけんを えらんで、ことばの てがかりを さがそう。",
+  "ようこそ。事件を選び、文章の手がかりを調べよう。"
+ ],
+ "catalog": [
+  "koto",
+  "きになる じけんを えらぼう。どこからでも しらべられるよ。",
+  "気になる事件から調査しよう。学年は目安だよ。"
+ ],
+ "storyList": [
+  "koto",
+  "すきな ものがたりを えらぼう。",
+  "興味のある物語を選ぼう。どの章からでも調べられるよ。"
+ ],
+ "storyMap": [
+  "koto",
+  "しらべたい しょうを えらぼう。",
+  "章を選んで調査しよう。終えた章も読み直せるよ。"
+ ],
+ "evidence": [
+  "shirube",
+  "といを よんで、てがかりに なる ぶんを さがそう。",
+  "問いで求められていることを確かめ、本文や資料から手がかりを選ぼう。"
+ ],
+ "choice": [
+  "shirube",
+  "えらんだ ぶんと こたえを くらべよう。",
+  "選んだ手がかりで説明できる答えか、選択肢を読み比べよう。"
+ ],
+ "result": [
+  "tsuzuri",
+  "こたえと てがかりを べつべつに たしかめよう。",
+  "答えと根拠を別々に確認し、説明を読み直そう。"
+ ],
+ "summary": [
+  "tsuzuri",
+  "しらべた ことを ふりかえろう。",
+  "調査報告書を振り返ろう。必要な問題だけ解き直すこともできるよ。"
+ ],
+ "board": [
+  "shirube",
+  "ばしょを えらんで、てがかりカードを おこう。",
+  "場所の役割を読み、合う証拠カードを配置しよう。"
+ ],
+ "boardDone": [
+  "tsuzuri",
+  "おいた カードを れいと くらべよう。",
+  "配置例と自分の並べ方を比べ、理由を考えよう。"
+ ],
+ "writing": [
+  "tsuzuri",
+  "てがかりを えらび、じぶんの ことばで かこう。",
+  "資料を選び、構成メモを使って、自分の言葉で報告書を書こう。"
+ ],
+ "writingReview": [
+  "tsuzuri",
+  "れいと くらべて、じぶんで たしかめよう。",
+  "解答例と確認観点を使って、自分の報告書を見直そう。"
+ ]
+};
+function guide(stage,grade=3){if(typeof stage!=='string'||!Object.hasOwn(guideMessages,stage))return null;const row=guideMessages[stage],character=cast.find(c=>c.id===row[0]),low=Number.isInteger(grade)&&grade>=1&&grade<=2;if(!character)return null;return {id:character.id,name:character.name,mark:character.mark,role:low?character.lowRole:character.role,text:row[low?1:2]};}
+const api={cases,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork,cast,guide};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
 })(globalThis);
