@@ -28,5 +28,214 @@ function restore(P,report){const x=resolve(P,report?.id);if(!x||!Array.isArray(r
 function reviewPlan(report){if(!Array.isArray(report?.results))return [];return report.results.flatMap((r,index)=>{if(r.correct&&r.evidence==='exact')return [];const latest=(Array.isArray(report.reviews)?report.reviews:[]).find(x=>x.qid===r.qid);return [{qid:r.qid,index,answerNeeded:!r.correct,evidenceNeeded:r.evidence!=='exact',latest:latest?copyRow(latest):null}];});}
 function startReview(P,report,qid){const s=restore(P,report);if(!s||!reviewPlan(summary(s)).some(r=>r.qid===qid))return null;return {c:s.c,p:s.p,items:[s.items.find(x=>x.id===qid)],index:0,phase:'evidence',selected:[],answer:null,results:[],reviewBase:report};}
 function rememberReview(history,s){if(!Array.isArray(history)||!s?.reviewBase||!['result','summary'].includes(s.phase)||s.items?.length!==1||s.results?.length!==1)return history;const i=history.findIndex(r=>r===s.reviewBase),q=s.items[0],r=s.results[0];if(i<0||!validRow(r,q,s.p)||!reviewPlan(history[i]).some(x=>x.qid===q.id))return history;const base=history[i],reviews=[...(base.reviews||[]).filter(x=>x.qid!==q.id),copyRow(r)];return history.map((x,j)=>j===i?{...x,reviews}:x);}
-const api={cases,resolve,catalog,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
+const boardDefs=[
+ {
+  "id": "CF01",
+  "type": "sequence",
+  "prompt": "みおが したことを じゅんばんに ならべよう。",
+  "roles": [
+   "はじめに",
+   "つぎに",
+   "さいごに"
+  ],
+  "expected": [
+   "s1",
+   "s3",
+   "s4"
+  ],
+  "explanation": "あめが やんだ あとで かさを とじ、がっこうで かさを おいたね。"
+ },
+ {
+  "id": "CF02",
+  "type": "relation",
+  "prompt": "はちを はこぶ まえの ようすと、かんがえ、こうどうを つなごう。",
+  "roles": [
+   "はじめの はちの ばしょ",
+   "ゆうの かんがえ",
+   "二人が したこと"
+  ],
+  "expected": [
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "日が あたる ところに おこうと かんがえ、まどの そばに はこんだね。"
+ },
+ {
+  "id": "CF03",
+  "type": "relation",
+  "prompt": "あきの発見と、その後の観察の変化をつなごう。",
+  "roles": [
+   "友だちの言葉",
+   "新しい発見",
+   "観察の変化"
+  ],
+  "expected": [
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "友だちの言葉をきっかけに葉の裏を見て、次の日からいろいろな向きで観察するようになった。"
+ },
+ {
+  "id": "CF04",
+  "type": "relation",
+  "prompt": "具体的な困りごと・対策・筆者のまとめをつなごう。",
+  "roles": [
+   "学校での困りごと",
+   "行った工夫",
+   "筆者のまとめ"
+  ],
+  "expected": [
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "情報をすべてなくすのでなく、必要な情報を見つけやすく整理する工夫が大切だと述べている。"
+ },
+ {
+  "id": "CF05",
+  "type": "compare",
+  "prompt": "二つの案と、それぞれの限界を踏まえた筆者の考えを整理しよう。",
+  "roles": [
+   "一つ目の案",
+   "二つ目の案",
+   "二つの案の限界",
+   "筆者の考え"
+  ],
+  "expected": [
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "explanation": "利用する人の目的が異なるので、筆者は二つの案を組み合わせることを提案している。"
+ },
+ {
+  "id": "CF06",
+  "type": "compare",
+  "prompt": "調査結果と、調査の限界、次の計画を整理しよう。",
+  "roles": [
+   "アンケート結果",
+   "調べた人の範囲",
+   "これからの計画"
+  ],
+  "expected": [
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "explanation": "午前中の50人の回答だけでは全利用者の希望は分からない。午後の利用者にも聞く計画だ。"
+ },
+ {
+  "id": "CF07",
+  "type": "sequence",
+  "prompt": "しおりを つくって つかう じゅんばんに ならべよう。",
+  "roles": [
+   "まず",
+   "つぎに",
+   "さいごに"
+  ],
+  "expected": [
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "かみを きって、えを かいてから、ほんに はさむんだね。"
+ },
+ {
+  "id": "CF08",
+  "type": "compare",
+  "prompt": "ほんを かりる ときと かえす ときの きまりを わけよう。",
+  "roles": [
+   "かりる とき",
+   "かえす ときの いつもの やりかた",
+   "先生が いない ときに かえす"
+  ],
+  "expected": [
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "かえす はこは 先生が いない ときに つかう。かりる ときには つかわないよ。"
+ },
+ {
+  "id": "CF09",
+  "type": "relation",
+  "prompt": "図書室の困りごとと、二つの工夫、まとめを整理しよう。",
+  "roles": [
+   "困りごと",
+   "道具の工夫",
+   "使い方の工夫",
+   "筆者のまとめ"
+  ],
+  "expected": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "布を付ける工夫と、いすを持ち上げる使い方の工夫を両方考えることが大切だ。"
+ },
+ {
+  "id": "CF10",
+  "type": "relation",
+  "prompt": "ひろの考えが変わるまでの手がかりをつなごう。",
+  "roles": [
+   "友だちの助言",
+   "試したことと結果",
+   "ひろの気づき"
+  ],
+  "expected": [
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "合図を見て演奏すると音がそろった経験から、みんなの音を聞く練習も大切だと気づいた。"
+ },
+ {
+  "id": "CF11",
+  "type": "relation",
+  "prompt": "地図の困りごと、解決のきっかけ、工夫、次への考えをつなごう。",
+  "roles": [
+   "使う人の困りごと",
+   "解決のきっかけ",
+   "地図の工夫",
+   "次の展示への考え"
+  ],
+  "expected": [
+   "s2",
+   "s3",
+   "s4",
+   "s7"
+  ],
+  "explanation": "使う人の反応から地図を改善し、次は作り始めから使う人に見てもらおうと考えた。"
+ },
+ {
+  "id": "CF12",
+  "type": "compare",
+  "prompt": "観察した事実と、記録の限界、紹介文とその根拠を区別しよう。",
+  "roles": [
+   "観察した事実",
+   "記録からは分からないこと",
+   "紹介文の推測",
+   "紹介文が使った情報"
+  ],
+  "expected": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "一枚の写真から午前8時の様子は分かるが、毎日世話をしたことや始めた時刻までは確認できない。"
+ }
+];
+
+// Evidence boards are independent, temporary exercises with exact source quotations.
+function boardResolve(P,id){const x=resolve(P,id),d=boardDefs.find(b=>b.id===id);if(!x||!d||d.roles.length!==d.expected.length||new Set(d.expected).size!==d.expected.length||!d.expected.every(k=>x.p.segments.some(s=>s.id===k)))return null;const all=x.p.segments.map(s=>({id:s.id,text:s.text}));const cards=[...all.slice(1).reverse(),all[0]];return {c:x.c,p:x.p,d,cards};}
+function boardStart(P,id){const b=boardResolve(P,id);return b?{...b,slots:b.d.roles.map(()=>null),active:0,checked:false}:null;}
+function boardEdit(s,kind,value){if(!s||s.checked)return s;const len=s.slots.length;if(kind==='slot'&&Number.isInteger(value)&&value>=0&&value<len)return value===s.active?s:{...s,active:value};if(kind==='clear'&&Number.isInteger(value)&&value>=0&&value<len&&s.slots[value]!==null){const slots=s.slots.slice();slots[value]=null;return {...s,slots,active:value};}if(kind==='card'&&s.cards.some(c=>c.id===value)){const slots=s.slots.slice(),old=slots.indexOf(value),active=s.active;if(old===active)return s;const replaced=slots[active];if(old!==-1)slots[old]=replaced;slots[active]=value;const empty=slots.indexOf(null);return {...s,slots,active:empty===-1?active:empty};}return s;}
+function boardCheck(s){return s&&!s.checked&&s.slots.every(Boolean)&&new Set(s.slots).size===s.slots.length?{...s,checked:true}:s;}
+function boardResult(s){if(!s?.checked)return null;const rows=s.d.roles.map((role,i)=>({role,selected:s.slots[i],expected:s.d.expected[i],match:s.slots[i]===s.d.expected[i]}));return {rows,matched:rows.filter(r=>r.match).length,total:rows.length};}
+const api={cases,resolve,catalog,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
 })(globalThis);
