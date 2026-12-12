@@ -198,5 +198,32 @@ body.print-studio .wlp-paper .wlp-header{display:block!important;position:static
 /* In-session review plan: observed facts, large action buttons. */
 .trial-plan-card{min-width:0}.trial-plan-card h3{margin:.5rem 0}.trial-plan-card p{overflow-wrap:anywhere}.trial-tip{padding:.75rem;border-left:4px solid var(--teal);background:var(--paper);overflow-wrap:anywhere}.trial-plan-card .rail{gap:.5rem}.trial-plan-card .rail button{min-height:48px;flex:1}.trial-review{scroll-margin-top:1rem}.contrast .trial-tip{border-color:currentColor}
 
+/* Page-session learning route: factual progress, freely selectable levels. */
+.trial-journey-summary{margin:1.25rem 0;min-width:0}
+.trial-journey-summary h2{font-size:1.25rem;margin-top:0}
+.trial-journey-summary p{overflow-wrap:anywhere}
+.trial-journey-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.trial-journey-metrics p{display:grid;gap:.25rem;border:1px solid var(--line);border-radius:10px;padding:.75rem;margin:0;min-width:0}
+.trial-journey-metrics strong{font-size:1.65rem;font-variant-numeric:tabular-nums}
+.trial-journey-metrics span{font-size:.9rem}
+.trial-route{margin:.9rem 0 1rem;min-width:0}
+.trial-route h3{margin:0 0 .75rem;font-size:1.12rem;overflow-wrap:anywhere}
+.trial-route-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;list-style:none;padding:0;counter-reset:trial-step}
+.trial-route-steps li{display:flex;align-items:flex-start;gap:.55rem;min-width:0;overflow-wrap:anywhere;line-height:1.7}
+.trial-route-steps li::before{counter-increment:trial-step;content:counter(trial-step);flex:0 0 1.8rem;display:grid;place-items:center;min-height:1.8rem;border:1px solid currentColor;border-radius:50%;font-weight:700}
+.trial-level-progress{font-weight:700;overflow-wrap:anywhere;margin-bottom:.4rem}
+.trial-route progress{display:block;width:100%;max-width:28rem;height:.7rem;accent-color:var(--teal);margin-bottom:1rem}
+.trial-next{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;padding-top:.85rem;border-top:1px solid var(--line)}
+.trial-next>div{flex:1;min-width:12rem;overflow-wrap:anywhere}
+.trial-next p{margin:.25rem 0}
+.trial-next button{min-height:52px;max-width:100%;white-space:normal}
+.trial-set-status{border-top:1px solid var(--line);padding-top:.75rem;margin-bottom:.25rem;overflow-wrap:anywhere}
+.trial-set-progress,.trial-review-progress{overflow-wrap:anywhere;font-weight:700}
+.trial-set[data-trial-status="partial"],.trial-set[data-trial-status="submitted"]{border-width:2px}
+.trial-review-progress{padding:.65rem;border:1px solid var(--line);border-radius:8px}
+.contrast .trial-journey-metrics p,.contrast .trial-route{border:2px solid currentColor}
+@media(max-width:760px){.trial-route-steps{grid-template-columns:minmax(0,1fr)}.trial-next{align-items:stretch}.trial-next button{width:100%}}
+@media(max-width:420px){.trial-journey-metrics{gap:.45rem}.trial-journey-metrics p{padding:.6rem}.trial-journey-metrics strong{font-size:1.4rem}}
+
 /* Four freely selectable exam levels, no dropdown. */
 .trial-level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;margin:1rem 0}.trial-level-btn{display:grid;gap:.3rem;text-align:center;min-width:0;min-height:72px;padding:.7rem .4rem;border-radius:12px}.trial-level-btn strong{font-size:1.16rem}.trial-level-btn small{font-weight:500;overflow-wrap:anywhere}.trial-level-btn[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}.trial-level-section h2 small{font-weight:500;font-size:.72em}.trial-set h3{overflow-wrap:anywhere}.trial-set-facts{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.trial-set-facts span{border:1px solid var(--line);padding:.3rem .5rem;border-radius:8px;font-weight:700;background:var(--paper)}.trial-set .stack button{text-align:center;min-height:48px}.trial-level-section{scroll-margin-top:1rem}@media(max-width:620px){.trial-level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trial-level-btn:last-child{grid-column:1/-1}}

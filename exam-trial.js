@@ -5,25 +5,33 @@ const levels=[
     "id": "basic",
     "label": "基礎",
     "subtitle": "700字前後から",
-    "description": "短めの長文で、問いと根拠を対応させる練習。まずは時間制限なしでもOK。"
+    "description": "短めの長文で、問いと根拠を対応させる練習。まずは時間制限なしでもOK。",
+    "goal": "問いに合う答えと、それを支える文を結びつける。",
+    "steps": ["時間制限なしで1本文を読む", "答えと根拠の文を見直す", "2本文の総合演習に挑戦する"]
   },
   {
     "id": "standard",
     "label": "標準",
     "subtitle": "1,500〜1,800字級",
-    "description": "文章の中心や人物の心情を読み、条件に合う記述にも挑戦。"
+    "description": "文章の中心や人物の心情を読み、条件に合う記述にも挑戦。",
+    "goal": "文章の中心や心情を読み取り、根拠を使って記述する。",
+    "steps": ["物語と説明文を1本文ずつ読む", "記述を解答例と観点で確かめる", "2本文を続けて解く練習をする"]
   },
   {
     "id": "advanced",
     "label": "発展",
     "subtitle": "1,700〜2,900字級",
-    "description": "複数の根拠、前後の関係、筆者の考えを比較して整理する。"
+    "description": "複数の根拠、前後の関係、筆者の考えを比較して整理する。",
+    "goal": "複数の文をつないで、筆者の考えや人物の変化を説明する。",
+    "steps": ["前後の文や段落のつながりを読む", "別の本文でも同じ読み方を試す", "2本文で根拠と記述を整理する"]
   },
   {
     "id": "hard",
     "label": "難関",
     "subtitle": "3,000字級・総合",
-    "description": "複雑な論証や人物の変化、140〜200字の記述まで扱う。"
+    "description": "複雑な論証や人物の変化、140〜200字の記述まで扱う。",
+    "goal": "長い文章全体のつながりを読み、条件に沿って自分の言葉で説明する。",
+    "steps": ["説明文と物語を1本文ずつ読む", "複数の根拠と記述の観点を確かめる", "2本文の総合演習で時間の使い方を試す"]
   }
 ];
 const sets=[
@@ -258,6 +266,37 @@ function reviewPlan(s,E,P,limit=5){
 }
 function startReview(P,id,now){if(!Array.isArray(P)||!Number.isFinite(now))return null;const p=P.find(x=>x.paragraphs?.length&&x.questions.some(q=>q.id===id)),q=p?.questions.find(q=>q.id===id);if(!p||!q||!['objective','writing'].includes(q.mode)||q.mode==='writing'&&!q.rubric?.criteria?.length)return null;return {set:{id:'review-'+q.id,title:'個別復習：'+p.title,passages:[p],items:[{p,q}],minutes:null},timed:false,started:now,deadline:null,ended:null,reason:null,index:0,reviewIndex:0,records:[{answer:null,selected:[],draft:'',flag:false,checks:[]}]};}
 
+/* Page-session progress only. Retain result references, never write learning storage. */
+function memorable(s){
+ const definition=sets.find(x=>x.id===s?.set?.id);
+ if(!definition||s.set.level!==definition.level||!Number.isFinite(s.ended)||!Array.isArray(s.set.items)||!Array.isArray(s.records)||s.set.items.length!==s.records.length||!s.records.length)return false;
+ if(!Array.isArray(s.set.passages)||s.set.passages.length!==definition.passageIds.length||s.set.passages.some((p,i)=>p?.id!==definition.passageIds[i]))return false;
+ if(s.set.items.some((item,i)=>!item?.q||!s.records[i]||!Array.isArray(s.records[i].selected)||!['objective','writing'].includes(item.q.mode)))return false;
+ return progress(s).answered>0;
+}
+function remembered(history){
+ const latest=new Map();
+ for(const s of Array.isArray(history)?history:[])if(memorable(s)){latest.delete(s.set.id);latest.set(s.set.id,s);}
+ return [...latest.values()];
+}
+function remember(history,s){
+ const previous=Array.isArray(history)?history:[],kept=remembered(previous);
+ if(memorable(s)&&!kept.includes(s)){const old=kept.findIndex(x=>x.set.id===s.set.id);if(old!==-1)kept.splice(old,1);kept.push(s);}
+ return kept.length===previous.length&&kept.every((x,i)=>x===previous[i])?previous:kept;
+}
+function journey(P,E,history=[]){
+ const saved=new Map(remembered(history).map(s=>[s.set.id,s])),available=catalog(P);
+ return levels.map(level=>{
+  const route=available.filter(x=>x.level===level.id).map(t=>{
+   const s=saved.get(t.id),answered=s?progress(s).answered:0,plan=s?reviewPlan(s,E,P):[],keys=new Set(plan.map(x=>x.sourceId+'|'+x.targetId)),done=new Set(Array.isArray(s?.reviewCompleted)?s.reviewCompleted:[]);
+   return {...t,status:!s?'new':answered===t.total?'submitted':'partial',answered,reviewTotal:keys.size,reviewWorked:[...keys].filter(key=>done.has(key)).length};
+  });
+  // Partial submissions remain an optional revisit even after the sampled review proposals are worked.
+  const review=route.find(x=>x.status==='partial'||x.reviewWorked<x.reviewTotal),fresh=route.find(x=>x.status==='new');
+  return {...level,total:route.length,attempted:route.filter(x=>x.status!=='new').length,answeredAll:route.filter(x=>x.status==='submitted').length,reviewTotal:route.reduce((n,x)=>n+x.reviewTotal,0),reviewWorked:route.reduce((n,x)=>n+x.reviewWorked,0),sets:route,next:review?{id:review.id,kind:'review'}:fresh?{id:fresh.id,kind:'start'}:null};
+ });
+}
+
 function format(seconds){const n=Math.max(0,Math.floor(seconds||0));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
-const api={levels,sets,resolve,catalog,start,active,remaining,elapsed,finish,tick,navigate,edit,answered,progress,summary,check,reviewPlan,startReview,format,count};if(typeof module==='object'&&module.exports)module.exports=api;g.ExamTrial=api;
+const api={levels,sets,resolve,catalog,start,active,remaining,elapsed,finish,tick,navigate,edit,answered,progress,summary,check,reviewPlan,startReview,remember,journey,format,count};if(typeof module==='object'&&module.exports)module.exports=api;g.ExamTrial=api;
 })(globalThis);
