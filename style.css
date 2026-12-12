@@ -285,3 +285,6 @@ body.print-studio .wlp-paper .wlp-header{display:block!important;position:static
 
 /* Multi-source investigations reuse the canonical accessible table and scale visualisations. */
 .cf-source-nav{margin:.75rem 0}.cf-source{min-width:0;overflow-wrap:anywhere}.cf-source .apt-table-wrap{max-width:100%;overflow-x:auto}.cf-source-label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:.25rem}.cf-source .apt-row-btn{min-height:44px}.cf-source .long-return{flex-wrap:wrap}.cf-layout>*{min-width:0}
+
+/* Independent evidence-based written reports */
+.cf-write-layout>*{min-width:0}.cf-write-work{border-top:4px solid var(--teal)}.cf-write-task{min-width:0;overflow-wrap:anywhere}.cf-write-task button,.cf-write-work>button{min-height:48px;width:100%}.cf-write-work textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;font:inherit;line-height:1.7}.cf-write-copy,.cf-write-sample{white-space:pre-wrap;overflow-wrap:anywhere}.cf-write-copy{border:1px solid var(--line);padding:.75rem;border-radius:8px}.cf-write-result button{min-height:48px;white-space:normal}.contrast .cf-write-work{border-color:currentColor}
