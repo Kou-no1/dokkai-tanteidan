@@ -434,5 +434,118 @@ function storyReturn(P,history,id,caseId){const r=storyCatalog(P,history).find(x
 function writingDirty(s){if(s?.phase!=='draft')return false;const last=s.latest;if(!last)return writingCount(s.draft)>0||s.notes.some(n=>writingCount(n)>0)||s.selected.length>0;return s.draft!==last.draft||s.notes.some((n,i)=>n!==last.notes[i])||s.selected.length!==last.selected.length||s.selected.some(id=>!last.selected.includes(id));}
 // The original connecting text assumes chronological chapter order. Free selection needs a neutral transition.
 function storyAfter(route,caseId){const i=route?.chapters?.findIndex(c=>c.caseId===caseId)??-1;if(i<0||!route.chapters[i].done)return '';const ch=route.chapters[i],following=route.chapters[i+1];if((following&&route.next===following.caseId)||(!following&&!route.next))return ch.after;return route.id==='ST01'?'この ファイルを しらべおえたよ。':'この章の調査を終えたよ。';}
-const api={cases,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
+// Cover illustrations are decorative, not a source of evidence. Only reviewed, explicitly registered local files render.
+const artworkPlan=[
+ {
+  "id": "CF01",
+  "subject": "赤い傘",
+  "brief": "雨の朝、玄関脇に閉じた赤い傘。学校へ出る前の静かな雰囲気。",
+  "avoid": "登校後の傘の場所や、途中で雨がやむ場面を描かない。"
+ },
+ {
+  "id": "CF02",
+  "subject": "教室の植木鉢",
+  "brief": "小さな植木鉢とじょうろ、柔らかな教室の光。植物の鉢であり蜂ではない。",
+  "avoid": "移動先や移動の理由を示さない。"
+ },
+ {
+  "id": "CF03",
+  "subject": "発見ノート",
+  "brief": "校庭の木の下、閉じかけた観察ノートと色の異なる葉。",
+  "avoid": "葉の表裏の発見や調べた結果を示さない。"
+ },
+ {
+  "id": "CF04",
+  "subject": "校内の案内図",
+  "brief": "学校の廊下と、文字の読めない距離にある案内板。",
+  "avoid": "改善後の案内図や具体的な経路を示さない。"
+ },
+ {
+  "id": "CF05",
+  "subject": "図書委員会",
+  "brief": "本棚のある図書室の机、ノートと鉛筆、数冊の本。",
+  "avoid": "二つの案の内容・優劣を描かない。"
+ },
+ {
+  "id": "CF06",
+  "subject": "公園のベンチ",
+  "brief": "緑のある公園の入口から眺めた広場と小道。",
+  "avoid": "ベンチの追加場所、アンケート数値や多数派を描かない。"
+ },
+ {
+  "id": "CF07",
+  "subject": "色のしおり",
+  "brief": "色紙、色鉛筆と閉じた本のある作業机。",
+  "avoid": "完成品や手順を順に示さない。"
+ },
+ {
+  "id": "CF08",
+  "subject": "図書室のお知らせ",
+  "brief": "図書室の入口、返却や貸出の区別が分からない距離にある掲示板、本。",
+  "avoid": "返却箱の使用条件や貸出冊数を示さない。"
+ },
+ {
+  "id": "CF09",
+  "subject": "静かな図書室",
+  "brief": "静かな図書室の閲覧机と椅子、本棚。",
+  "avoid": "音を減らす具体策を描かない。"
+ },
+ {
+  "id": "CF10",
+  "subject": "音楽会の練習",
+  "brief": "音楽室、楽譜台と楽器、練習前の小学生たち。",
+  "avoid": "音がそろう理由や練習後の変化を描かない。"
+ },
+ {
+  "id": "CF11",
+  "subject": "展示会の地図",
+  "brief": "美術作品を準備している展示会場、机の上の地図用紙は裏向き。",
+  "avoid": "二つの地図の具体的な違いを描かない。"
+ },
+ {
+  "id": "CF12",
+  "subject": "写真と文章",
+  "brief": "観察メモ帳と写真が裏返しで置かれた机、背景に校庭。",
+  "avoid": "写真の中身、確認できる事実・推測を示さない。"
+ },
+ {
+  "id": "CF13",
+  "subject": "AIのまとめの検証",
+  "brief": "タブレットと紙の資料を机に並べ、調査に取りかかる場面。画面内容は読めない。",
+  "avoid": "AIの誤り、日程、数値、正しい情報を画像に描かない。"
+ },
+ {
+  "id": "CF14",
+  "subject": "花壇の観察記録",
+  "brief": "チューリップの花壇を離れた位置から見た場面、閉じた観察ノート。",
+  "avoid": "開花数、曜日、意見・推測の対応を示さない。"
+ },
+ {
+  "id": "CF15",
+  "subject": "広場の計画",
+  "brief": "学校の広場を少し離れて見渡す中立的な構図。",
+  "avoid": "運動や静かな活動のいずれかを優先する具体案を描かない。"
+ },
+ {
+  "id": "CF16",
+  "subject": "グラフの見え方",
+  "brief": "机の上に裏向きのグラフ用紙と定規、探偵のルーペ。",
+  "avoid": "棒の高さ、軸、目盛り、数値を一切描かない。"
+ },
+ {
+  "id": "CF17",
+  "subject": "温度の実験記録",
+  "brief": "安全な理科室の机に空の同型容器、未使用の紙と布、閉じた記録帳。",
+  "avoid": "加熱、熱湯、温度表示、実験結果、実験の手順を描かない。"
+ },
+ {
+  "id": "CF18",
+  "subject": "見学の時刻表",
+  "brief": "バス停と停車中のバスを離れた視点で描く。",
+  "avoid": "便名、時刻、運賃、経路、選択する便を示さない。"
+ }
+];
+const artworkReady={}; // No illustration files have been delivered or reviewed yet.
+function artwork(id,registered=artworkReady){const plan=artworkPlan.find(p=>p.id===id);if(!plan)return null;const row=registered&&Object.hasOwn(registered,id)?registered[id]:null,expected='case-'+id.toLowerCase()+'.webp';const ready=!!row&&row.approved===true&&row.path===expected&&row.width===960&&row.height===540&&Number.isInteger(row.bytes)&&row.bytes>0&&row.bytes<=160000&&typeof row.source==='string'&&row.source.trim().length>0&&row.rightsChecked===true&&row.answerLeakChecked===true;return {...plan,path:expected,ready};}
+const api={cases,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
 })(globalThis);
