@@ -577,6 +577,14 @@ const cast=[
   "design": "クリーム色のカーディガンにネイビーの襟、金色の細い鉛筆、閉じたノート、親しみやすい子どもの探偵。"
  }
 ];
+// Optional, independently reviewed local portraits; never needed for learning.
+const portraitReady={};
+function portrait(id,registered=portraitReady){
+ const person=cast.find(c=>c.id===id);if(!person)return null;
+ const path='guide-'+person.id+'.webp',row=registered&&Object.hasOwn(registered,id)?registered[id]:null;
+ const ready=!!row&&row.approved===true&&row.path===path&&row.width===480&&row.height===480&&Number.isInteger(row.bytes)&&row.bytes>0&&row.bytes<=80000&&typeof row.source==='string'&&row.source.trim().length>0&&row.rightsChecked===true&&row.designChecked===true&&row.answerLeakChecked===true;
+ return {id:person.id,name:person.name,path,width:480,height:480,ready};
+}
 const guideMessages={
  "office": [
   "koto",
@@ -640,5 +648,5 @@ const guideMessages={
  ]
 };
 function guide(stage,grade=3){if(typeof stage!=='string'||!Object.hasOwn(guideMessages,stage))return null;const row=guideMessages[stage],character=cast.find(c=>c.id===row[0]),low=Number.isInteger(grade)&&grade>=1&&grade<=2;if(!character)return null;return {id:character.id,name:character.name,mark:character.mark,role:low?character.lowRole:character.role,text:row[low?1:2]};}
-const api={cases,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork,cast,guide};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
+const api={cases,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork,cast,portraitReady,portrait,guide};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
 })(globalThis);
