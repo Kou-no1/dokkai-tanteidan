@@ -327,3 +327,5 @@ body.print-studio .wlp-paper .wlp-header{display:block!important;position:static
 
 /* Reviewed optional character portraits: reserve the same footprint; letters remain on failure. */
 .cf-portrait{position:relative;overflow:hidden}.cf-portrait-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;visibility:hidden}.cf-portrait[data-portrait-state=ready] .cf-portrait-image{visibility:visible}.cf-portrait[data-portrait-state=ready] .cf-portrait-letter{visibility:hidden}.cf-guide-mark.cf-portrait[data-portrait-state=ready],.cf-cast-mark.cf-portrait[data-portrait-state=ready]{outline:1px solid var(--line);outline-offset:0}.cf-cast-card .cf-portrait{flex:0 0 72px;width:72px;height:72px}.contrast .cf-portrait[data-portrait-state=ready]{outline-color:currentColor}
+
+.cf-office-metrics progress{display:block;width:100%;height:.55rem;margin-top:.45rem;accent-color:var(--teal)}
