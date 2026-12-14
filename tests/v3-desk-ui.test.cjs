@@ -72,15 +72,19 @@ test('teacher page has grades, exam, print, study code, guides; case catalog use
 });
 
 const solve=(b,q,ok=true)=>{for(const id of q.evidence[0])b.click('caseClue:'+id);b.click('caseNext');b.click('caseAnswer:'+(ok?q.correct:(q.correct+1)%q.options.length));b.click('caseCheck');b.click('caseAdvance');};
-test('review fixes: no retrace carry-over, logo only inert on the first screen, desk review has a way back',()=>{
+test('review fixes: no retrace carry-over; logo inert while the desk (home) is on screen, active in reviews and elsewhere; desk review has a way back',()=>{
  const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;assert.equal(b.els['#home'].disabled,true);
- b.click('caseClue:s2');assert.equal(b.els['#home'].disabled,true,'still the first screen while collecting');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');assert.equal(b.els['#home'].disabled,false,'after submitting the logo works again');
+ b.click('caseClue:s2');assert.equal(b.els['#home'].disabled,true,'still the first screen while collecting');b.click('caseNext');assert.equal(b.els['#home'].disabled,true);b.click('caseAnswer:0');b.click('caseCheck');assert.equal(b.els['#home'].disabled,true,'result on the desk is still home');
  b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));
+ // leaving and coming back keeps the completed practice
+ b.click('moreHome');assert.equal(b.els['#home'].disabled,false,'other screens: logo goes home');b.click('home');assert(b.html.includes('data-fixed="true"'),'retrace survives a trip away');assert(text(b.html).includes('なおして つながった'));
  // leave without advancing, open a story case: nothing is pre-pressed
  b.click('moreHome');b.click('caseStoryHome');const map=acts(b.html).find(a=>a.startsWith('caseStoryMap:'));b.click(map);const open=acts(b.html).find(a=>a.startsWith('caseStoryOpen:'));b.click(open);
  assert(b.html.includes('data-act="caseClue:s1"'));assert(!/data-act="caseClue:[^"]+"[^>]*aria-pressed="true"/.test(b.html),'no sentence pre-pressed');assert(!b.html.includes('is-glow'));assert(!b.html.includes('data-card='));
  // desk review: the way back to the report exists
- const b2=boot(),x=D.resolve(P,'CF01');for(const q of x.items)solve(b2,q,false);const rv=acts(b2.html).find(a=>a.startsWith('caseReview:'));assert(rv);b2.click(rv);assert(b2.html.includes('data-act="caseReturn"'));assert.equal(b2.els['#home'].disabled,false);
+ const b2=boot(),x=D.resolve(P,'CF01');for(const q of x.items)solve(b2,q,false);const rv=acts(b2.html).find(a=>a.startsWith('caseReview:'));assert(rv);assert.equal(b2.els['#home'].disabled,true,'report on the desk is home');b2.click(rv);assert(b2.html.includes('data-act="caseReturn"'));assert.equal(b2.els['#home'].disabled,false,'review: logo returns to the report');b2.click('home');assert(b2.html.includes('cf-report'));
+ // CF08 (second desk case) is home too
+ b2.click('caseNextCase');assert.equal(b2.els['#home'].disabled,true);b2.click('caseHome');assert.equal(b2.els['#home'].disabled,false);b2.click('caseOpen:CF02');assert.equal(b2.els['#home'].disabled,false,'a case opened from the catalog is not home');b2.click('home');assert(text(b2.html).includes('ほんを かえす はこの なぞ'));
 });
 test('review fixes: second case stays CF08 after the board detour; the top-screen report follows the latest investigation',()=>{
  const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES,x=D.resolve(P,'CF01');for(const q of x.items)solve(b,q,false);
@@ -99,4 +103,9 @@ test('all 24 learning entries (incl. 受験実戦モード) appear exactly once 
  const all=[...cards(more),...cards(teacher)];assert.equal(all.length,24);assert.equal(new Set(all).size,24);
  for(const id of ["trialHome","r08Home","courseHome","free","unknown","logicHome","miniHome","readingMapHome","vocabHome","choiceLab","longRead","writingLabHome","techMap","techniques","exam","aptitude","transfer","infoLab","functions","review","skillreport","records","printStudio","studyCode"])assert(all.includes(id),id);
  for(const id of ["exam","trialHome","aptitude","printStudio","studyCode"])assert(cards(teacher).includes(id),id);
+});
+
+test('review fixes: next case right after returning from the board is CF08 (direct repro)',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01');for(const q of x.items)solve(b,q,false);
+ b.click('caseBoard:CF01');b.click('caseBoardBack');assert(b.html.includes('cf-report'));b.click('caseNextCase');assert(text(b.html).includes('ほんを かえす はこの なぞ'));assert.equal(b.els['#home'].disabled,true);
 });

@@ -113,3 +113,14 @@ header .brand:disabled{opacity:1;cursor:default}header .brand:disabled:hover{box
 tr.eb-row-glow{background:#fff6d2}
 .contrast .apt-row-btn.eb-row.is-glow{border:3px solid #000;box-shadow:none;animation:none;outline:3px dashed #000}
 @media (prefers-reduced-motion:reduce){.apt-row-btn.eb-row.is-glow{animation:none}}
+/* rc.81 re-review: compact dock (question card on one line), table rows traceable, 48px everywhere on case screens */
+.eb-dock .eb-board{padding:.3rem .45rem .35rem}
+.eb-dock .eb-empty{margin:0 0 .2rem;font-size:.75rem}
+.eb-dock .eb-cards{margin-bottom:.35rem;max-height:18vh}
+.eb-dock .eb-target{padding:.2rem .5rem;font-size:.8rem}
+.eb-dock .eb-target-q{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eb-dock .eb-target-q rt{display:none}
+.eb-dock .eb-go{margin-top:.3rem}
+.eb-row{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.apt-row-btn.eb-row.is-touch{background:#fff6d2}
+main:has(.eb-play) button{min-height:48px}

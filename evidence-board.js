@@ -78,14 +78,16 @@ function fly(fromRect,card,w=g){if(!fromRect||!card?.animate||reduced(w))return 
 /* Tracing with a finger or mouse. Sentences stay real buttons, so tap and keyboard (Enter/Space) do the same thing.
    onTrace(id,mode) is called once per sentence crossed during one stroke. The click that ends a stroke is swallowed. */
 function bindTrace(root,onTrace,w=g){const doc=root?.ownerDocument||w?.document;if(!root||typeof root.addEventListener!=='function'||typeof doc?.addEventListener!=='function'||root.__ebTrace)return false;root.__ebTrace=true;let stroke=null,swallow=false;
- const segAt=(x,y)=>{const el=doc.elementFromPoint?.(x,y);const b=el?.closest?.('.eb-seg');return b&&root.contains(b)&&!b.disabled?b:null;};
+ const segAt=(x,y)=>{const el=doc.elementFromPoint?.(x,y);const b=el?.closest?.('.eb-seg,.eb-row');return b&&root.contains(b)&&!b.disabled?b:null;};
  const idOf=b=>(b?.dataset?.act||'').split(':')[1]||null;
- root.addEventListener('pointerdown',e=>{const b=e.target?.closest?.('.eb-seg');if(!b||b.disabled||e.button>0)return;stroke={x:e.clientX,y:e.clientY,first:b,id:idOf(b),mode:b.getAttribute('aria-pressed')==='true'?'remove':'add',active:false,seen:new Set()};b.classList.add('is-touch');});
+ root.addEventListener('pointerdown',e=>{const b=e.target?.closest?.('.eb-seg,.eb-row');if(!b||b.disabled||e.button>0)return;stroke={x:e.clientX,y:e.clientY,first:b,id:idOf(b),mode:b.getAttribute('aria-pressed')==='true'?'remove':'add',active:false,seen:new Set()};b.classList.add('is-touch');});
  doc.addEventListener('pointermove',e=>{if(!stroke)return;const dx=e.clientX-stroke.x,dy=e.clientY-stroke.y;if(!stroke.active){if(Math.abs(dx)<16||Math.abs(dx)<Math.abs(dy))return;stroke.active=true;stroke.seen.add(stroke.id);onTrace(stroke.id,stroke.mode);}const b=segAt(e.clientX,e.clientY),id=idOf(b);if(id&&!stroke.seen.has(id)){stroke.seen.add(id);onTrace(id,stroke.mode);}});
  const end=()=>{if(stroke?.active)swallow=true;stroke?.first?.classList?.remove('is-touch');stroke=null;w.setTimeout?.(()=>{swallow=false;},0);}; // only the click fired by this pointerup
  doc.addEventListener('pointerup',end);doc.addEventListener('pointercancel',()=>{stroke?.first?.classList?.remove('is-touch');stroke=null;});
- root.addEventListener('click',e=>{if(swallow&&e.target?.closest?.('.eb-seg')){swallow=false;e.stopPropagation();e.preventDefault();}},true);return true;
+ root.addEventListener('click',e=>{if(swallow&&e.target?.closest?.('.eb-seg,.eb-row')){swallow=false;e.stopPropagation();e.preventDefault();}},true);return true;
 }
-const api={VERDICTS,toggle,strokeMode,cards,brief,line,closest,view,retrace,html,offsetIn,drawThreads,fly,bindTrace};
+// When a sentence or table row gets focus (Tab, screen reader), scroll it above the docked board instead of behind it.
+function bindDockFocus(root,w=g){if(!root||typeof root.addEventListener!=='function'||root.__ebDock)return false;root.__ebDock=true;root.addEventListener('focusin',e=>{const t=e.target?.closest?.('.eb-seg,.eb-row,.eb-passage button');const dock=root.querySelector?.('.eb-dock');if(!t||!dock?.getBoundingClientRect||dock.contains(t))return;const d=dock.getBoundingClientRect(),r=t.getBoundingClientRect();if(r.bottom>d.top-6){const by=Math.min(r.bottom-d.top+12,r.top-80);if(by>0)w.scrollBy?.(0,by);}});return true;}
+const api={VERDICTS,bindDockFocus,toggle,strokeMode,cards,brief,line,closest,view,retrace,html,offsetIn,drawThreads,fly,bindTrace};
 if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiEvidenceBoard=api;
 })(globalThis);
