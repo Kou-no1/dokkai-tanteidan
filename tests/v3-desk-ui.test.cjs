@@ -21,7 +21,7 @@ test('fresh start: 0 taps to CF01 investigation; no grade picker, menus, hero, n
  assert(t.includes('あかい かさの あしあと'));assert(t.includes('みおが いちばん さきに したことは？'));
  for(const s of ['s1','s2','s3','s4'])assert(h.includes('data-act="caseClue:'+s+'"'));assert(h.includes('class="eb-board"'));assert(h.includes('data-act="caseNext"'));
  assert(!h.includes('data-act="grade:'));assert(!h.includes('data-home-group'));assert(!h.includes('hero-banner'));assert(!h.includes('hero-stats'));assert(!h.includes('なんねんせい'));assert(!h.includes('何を学びたい'));
- assert(!/学習記録|保存|教員レビュー/.test(t.replace(/本編教材：[^）]*）/,'')));assert(b.body.classes.has('eb-desk'));
+ assert(!/学習記録|保存|教員レビュー/.test(t.replace(/本編教材：[^）]*）/,'')));assert(b.body.classes.has('eb-desk'));assert.equal(b.els['#home'].disabled,true,'logo not pressable on the top screen');
  // Only play actions and reading aids, plus one link out; header adds 先生・保護者へ and 文字・設定.
  const other=acts(h).filter(a=>!/^(caseClue|caseNext|caseRead|stopSpeech)\b/.test(a));assert.deepEqual(other,['moreHome']);
  assert(h.includes('eb-hint'));assert(t.includes('文を なぞって、てがかりを さがそう'));assert(h.includes('eb-teacher-only'));
@@ -33,10 +33,11 @@ test('trace / untrace makes a card on the board; answer and correct evidence sta
  b.click('caseClue:s2');assert(!b.html.includes('data-card="s2"'));b.click('caseClue:s2');
  b.click('caseNext');assert(b.html.includes('data-act="caseAnswer:0"'));const before=b.html;
  assert(!before.includes('eb-target-a'));assert(!before.includes('is-glow'));assert(!before.includes('data-verdict'));assert(!before.includes('cf-result'));
- b.click('caseAnswer:1');assert(!b.html.includes('eb-target-a'));b.click('caseCheck');
+ b.click('caseAnswer:0');assert(!b.html.includes('eb-target-a'));b.click('caseCheck');
  const h=b.html;assert(h.includes('data-verdict="missing"'));assert(/caseClue:s1"[^>]*class="segment eb-seg is-glow|class="segment eb-seg is-glow[^"]*"[^>]*data-act="caseClue:s1"/.test(h)||h.includes('is-glow'));assert(text(h).includes('光る文をなぞろう')||text(h).includes('ひかる 文を なぞろう'));assert(h.includes('eb-target-a'));
  // retrace the glowing sentence: practice only, the board completes
- b.click('caseClue:s1');assert(b.html.includes('data-complete="true"'));assert(text(b.html).includes('つながった！'));
+ assert(text(h).includes('えらんだ'),'chosen answer visible');assert(h.includes('eb-target-picked'));
+ b.click('caseClue:s1');assert(b.html.includes('data-complete="true"'));assert(b.html.includes('data-fixed="true"'));assert(text(b.html).includes('なおして つながった'));assert(!text(b.html).includes('つながった！'),'fixed result is not shown as a hit');assert(b.html.includes('eb-dropped'));
 });
 
 test('exact result: threads, answer floats, 「わかった！」 1–2 sentences and the 根拠 naming only on case 1 question 1',()=>{
@@ -64,7 +65,7 @@ test('old saved data: grade band gives 「今日の事件」, records and settin
 
 test('teacher page has grades, exam, print, study code, guides; case catalog uses play words for children and grades for teachers',()=>{
  const b=boot();b.click('teacherHome');const h=b.html;for(let n=1;n<=6;n++)assert(h.includes('data-act="grade:'+n+'"'));for(const a of ['exam','printStudio','studyCode','adult','caseTeacher'])assert(h.includes('data-act="'+a+'"'),a);assert(text(h).includes('学習記録はこの端末内のみ'));
- b.click('moreHome');assert(b.html.includes('hero'));assert(b.html.includes('cf-office'));assert(!b.html.includes('data-act="grade:'));
+ b.click('moreHome');assert.equal(b.els['#home'].disabled,false,'logo goes home from other screens');assert(b.html.includes('hero'));assert(b.html.includes('cf-office'));assert(!b.html.includes('data-act="grade:'));
  b.click('caseHome');assert(b.html.includes('data-act="caseLevel:novice"'));assert(b.html.includes('data-act="caseLevel:master"'));assert(!b.html.includes('data-act="caseLevel:3"'));assert(text(b.html).includes('見習い'));assert(!b.html.includes('cf-source-id'));
  b.click('caseLevel:master');assert.equal((b.html.match(/class="card cf-file"/g)||[]).length,10);
  b.click('teacherHome');b.click('caseTeacher');assert(b.html.includes('data-act="caseLevel:3"'));assert(b.html.includes('cf-source-id'));b.click('caseLevel:3');assert.equal((b.html.match(/class="card cf-file"/g)||[]).length,2);

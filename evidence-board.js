@@ -15,8 +15,8 @@ function cards(segments,selected){const list=Array.isArray(segments)?segments:[]
 // First one or two sentences of an existing explanation (「わかった！」).
 function brief(text,max=2){const parts=String(text??'').match(/[^。！？!?]+[。！？!?]?/g)||[];return parts.slice(0,max).join('').trim();}
 const LINES={
- low:{exact:'つながった！',extra:'よけいな カードが あったね',partial:n=>n===1?'あと 1つ！':'あと '+n+'つ！',missing:'ひかる 文を なぞろう',done:'つながった！'},
- high:{exact:'つながった！',extra:'余分なカードがあったね',partial:n=>n===1?'あと1つ！':'あと'+n+'つ！',missing:'光る文をなぞろう',done:'つながった！'}
+ low:{exact:'つながった！',exactOnly:'てがかりは つながった',fixed:'なおして つながった',extra:'よけいな カードが あったね',partial:n=>n===1?'あと 1つ！':'あと '+n+'つ！',missing:'ひかる 文を なぞろう',done:'つながった！'},
+ high:{exact:'つながった！',exactOnly:'根拠はつながった',fixed:'直してつながった',extra:'余分なカードがあったね',partial:n=>n===1?'あと1つ！':'あと'+n+'つ！',missing:'光る文をなぞろう',done:'つながった！'}
 };
 function line(verdict,missing,low){const t=LINES[low?'low':'high'],v=t[verdict];return typeof v==='function'?v(Math.max(1,missing)):v||'';}
 // Closest evidence example, ordered exactly as the existing 「今回の発見」 (DokkaiDiscovery.compare): exact first,
@@ -28,9 +28,9 @@ function closest(segments,question,selected){const order=new Map((Array.isArray(
 /* Board view.
    outcome (after submission only): {evidence:'exact'|'extra'|'partial'|'missing', answer:boolean, best:{example,shared,missing,additional}}
    retraced: sentences traced again after a partial/missing result (practice only; the recorded result never changes). */
-function view({segments,question,selected=[],phase='evidence',outcome=null,retraced=[],low=false,answerText=''}={}){
+function view({segments,question,selected=[],phase='evidence',outcome=null,retraced=[],low=false,answerText='',pickedText=''}={}){
  const own=cards(segments,selected),submitted=phase==='result'&&!!outcome&&VERDICTS.includes(outcome.evidence);
- const base={phase,submitted,prompt:String(question?.prompt??''),cards:own.map(c=>({...c,state:'picked'})),threads:[],glow:[],retrace:false,answer:null,float:false,verdict:null,line:'',complete:false};
+ const base={phase,submitted,prompt:String(question?.prompt??''),cards:own.map(c=>({...c,state:'picked'})),threads:[],glow:[],retrace:false,answer:null,picked:null,answerOk:null,float:false,verdict:null,line:'',complete:false,fixed:false};
  if(!submitted)return base; // Before submission: no evidence ids beyond the child's own and no answer.
  const best=outcome.best||closest(segments,question,selected)||{example:[],shared:[],missing:[],additional:[]},v=outcome.evidence;
  let linked=[],dropped=[],glow=[];
@@ -41,25 +41,29 @@ function view({segments,question,selected=[],phase='evidence',outcome=null,retra
  const again=(Array.isArray(retraced)?retraced:[]).filter(id=>glow.includes(id)&&!own.some(c=>c.id===id));
  const extraCards=cards(segments,again).map(c=>({...c,state:'linked',retraced:true}));
  linked=[...linked,...again];glow=glow.filter(id=>!again.includes(id));
- const complete=v==='exact'||v==='extra'||((v==='partial'||v==='missing')&&glow.length===0);
+ const complete=v==='exact'||v==='extra'||((v==='partial'||v==='missing')&&glow.length===0),fixed=(v==='partial'||v==='missing')&&complete,answerOk=outcome.answer===true;
+ // Success wording only when the child's own evidence AND answer matched; a sentence fixed after the reveal says so.
+ const t=LINES[low?'low':'high'],text=fixed?t.fixed:v==='exact'?(answerOk?t.exact:t.exactOnly):line(v,glow.length,low);
  return {...base,
   cards:[...own.map(c=>({...c,state:linked.includes(c.id)?'linked':dropped.includes(c.id)?'dropped':'picked'})),...extraCards],
   threads:linked,glow,retrace:(v==='partial'||v==='missing')&&glow.length>0,
-  answer:String(answerText??''),float:v==='exact',verdict:v,complete,
-  line:complete&&v!=='extra'?line(v==='exact'?'exact':'done',0,low):line(v,glow.length,low)};
+  answer:String(answerText??''),picked:answerOk?null:String(pickedText??'')||null,answerOk,float:v==='exact'&&answerOk,verdict:v,complete,fixed,line:text};
 }
 // A sentence traced in the result phase only counts when it is one of the glowing ones.
 function retrace(board,retraced,id){if(!board?.retrace||!board.glow.includes(id))return Array.isArray(retraced)?retraced:[];const list=Array.isArray(retraced)?retraced:[];return list.includes(id)?list:[...list,id];}
 // Markup for the board strip. Text is passed through render (ruby) by the caller.
 function html(b,render=esc,opt={}){
- const low=!!opt.low,label=low?'てがかりボード':'てがかりボード',empty=low?'なぞった 文が ここに あつまる':'線を引いた文がここに集まる';
- const card=c=>'<li class="eb-card" data-card="'+esc(c.id)+'" data-state="'+esc(c.state)+'"'+(c.retraced?' data-retraced="true"':'')+'><span class="eb-card-no" aria-hidden="true">'+esc(c.id.slice(1))+'</span><span class="eb-card-text">'+render(c.text)+'</span>'+(c.state==='dropped'?'<span class="sr-only">（はずれた カード）</span>':c.state==='linked'?'<span class="sr-only">（つながった カード）</span>':'')+'</li>';
- return '<section class="eb-board" aria-label="'+label+'" data-phase="'+esc(b.phase)+'"'+(b.verdict?' data-verdict="'+esc(b.verdict)+'"':'')+' data-complete="'+(b.complete?'true':'false')+'">'
+ const low=!!opt.low,label='てがかりボード',empty=low?'なぞった 文が ここに あつまる':'線を引いた文がここに集まる';
+ const card=c=>'<li class="eb-card" data-card="'+esc(c.id)+'" data-state="'+esc(c.state)+'"'+(c.retraced?' data-retraced="true"':'')+'><span class="eb-card-no" aria-hidden="true">'+esc(c.id.slice(1))+'</span><span class="eb-card-text">'+render(c.text)+'</span>'+(c.retraced?'<span class="eb-card-tag">'+(low?'なおした':'直した')+'</span>':'')+(c.state==='dropped'?'<span class="sr-only">（はずれた カード）</span>':c.state==='linked'&&!c.retraced?'<span class="sr-only">（つながった カード）</span>':'')+'</li>';
+ const kept=b.cards.filter(c=>c.state!=='dropped'),dropped=b.cards.filter(c=>c.state==='dropped');
+ return '<section class="eb-board" aria-label="'+label+'" data-phase="'+esc(b.phase)+'"'+(b.verdict?' data-verdict="'+esc(b.verdict)+'"':'')+' data-complete="'+(b.complete?'true':'false')+'" data-fixed="'+(b.fixed?'true':'false')+'"'+(b.answerOk===null?'':' data-answer="'+(b.answerOk?'match':'review')+'"')+'>'
   +'<h2 class="sr-only">'+label+'</h2>'
-  +(b.cards.length?'<ol class="eb-cards" aria-label="'+(low?'あつめた しょうこ':'集めた証拠')+'">'+b.cards.map(card).join('')+'</ol>':'<p class="eb-empty">'+esc(empty)+'</p>')
+  +(kept.length?'<ol class="eb-cards" aria-label="'+(low?'あつめた しょうこ':'集めた証拠')+'">'+kept.map(card).join('')+'</ol>':b.submitted?'':'<p class="eb-empty">'+esc(empty)+'</p>')
   +'<svg class="eb-threads" aria-hidden="true" focusable="false"></svg>'
   +'<div class="eb-target'+(b.answer!==null?' is-answered':'')+(b.float?' is-float':'')+'" data-threads="'+esc(b.threads.join(' '))+'"><span class="eb-target-q"><span class="eb-target-mark" aria-hidden="true">？</span>'+render(b.prompt)+'</span>'
-  +(b.answer!==null?'<span class="eb-target-a"><span class="eb-target-mark" aria-hidden="true">！</span>'+render(b.answer)+'</span>':'')+'</div>'
+  +(b.answer!==null?'<span class="eb-target-a"><span class="eb-target-mark" aria-hidden="true">！</span><span class="eb-target-label">'+(low?'こたえ':'答え')+'</span>'+render(b.answer)+'</span>':'')
+  +(b.picked?'<span class="eb-target-picked"><span class="eb-target-label">'+(low?'えらんだ':'選んだ')+'</span>'+render(b.picked)+'</span>':'')+'</div>'
+  +(dropped.length?'<div class="eb-dropped"><p class="eb-dropped-label">'+(low?'えらんだけど はずれた 文':'選んだが外れた文')+'</p><ol class="eb-cards eb-cards-dropped">'+dropped.map(card).join('')+'</ol></div>':'')
   +(b.line?'<p class="eb-line" role="status">'+esc(b.line)+'</p>':'')
   +'</section>';
 }

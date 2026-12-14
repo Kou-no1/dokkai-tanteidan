@@ -39,7 +39,9 @@ test('retracing after partial/missing only accepts glowing sentences, adds linke
  const b0=B.view({segments:segs,question:q,selected:['s2'],phase:'result',outcome,answerText:'x'});
  assert.deepEqual(B.retrace(b0,[],'s4'),[]);const again=B.retrace(b0,[],'s1');assert.deepEqual(again,['s1']);
  const b1=B.view({segments:segs,question:q,selected:['s2'],phase:'result',outcome,retraced:again,answerText:'x'});
- assert.equal(b1.complete,true);assert.deepEqual(b1.glow,[]);assert.deepEqual(b1.threads,['s1']);assert.equal(b1.cards.find(c=>c.id==='s1').state,'linked');assert.equal(b1.line,'つながった！');assert.equal(b1.verdict,'missing');
+ assert.equal(b1.complete,true);assert.equal(b1.fixed,true);assert.deepEqual(b1.glow,[]);assert.deepEqual(b1.threads,['s1']);assert.equal(b1.cards.find(c=>c.id==='s1').state,'linked');assert.equal(b1.cards.find(c=>c.id==='s1').retraced,true);assert.equal(b1.line,'直してつながった');assert.notEqual(b1.line,'つながった！');assert.equal(b1.verdict,'missing');
+ const low=B.view({segments:segs,question:q,selected:['s2'],phase:'result',outcome,retraced:again,low:true,answerText:'x'});assert.equal(low.line,'なおして つながった');
+ const h1=B.html(b1);assert(h1.includes('data-fixed="true"'));assert(h1.includes('eb-card-tag'));assert(/eb-dropped[\s\S]*data-card="s2"/.test(h1),'dropped card in its own row');assert(!/class="eb-cards"[^>]*>[^]*?data-card="s2"[^]*?<\/ol><svg/.test(h1),'dropped card not mixed with kept cards');
  assert.equal(B.view({segments:segs,question:q,selected:['s1'],phase:'result',outcome:{evidence:'exact',answer:true}}).retrace,false);
 });
 
@@ -61,4 +63,14 @@ test('difficulty bands, today and next case: 見習い/一人前/名人 cover al
  const x=D.resolve(P,'CF08');assert(x.items.some(q=>q.skill==='指示語'&&q.prompt.includes('この はこ')));
  // grade filters for teachers keep working
  for(let n=1;n<=6;n++)assert.equal(D.catalog(P,n).length,n<=4?2:5);assert.equal(D.catalog(P,'hard').length,6);assert.deepEqual(D.catalog(P,'bogus'),[]);
+});
+
+test('success wording only when own evidence and answer both match; a wrong answer is shown next to the correct one',()=>{
+ const x=D.resolve(P,'CF01'),q=x.items[0],segs=x.p.segments,wrong=(q.correct+1)%q.options.length;
+ const ok=B.view({segments:segs,question:q,selected:['s1'],phase:'result',outcome:{evidence:'exact',answer:true},answerText:q.options[q.correct],pickedText:q.options[q.correct]});
+ assert.equal(ok.line,'つながった！');assert.equal(ok.picked,null);assert.equal(ok.float,true);
+ const ng=B.view({segments:segs,question:q,selected:['s1'],phase:'result',outcome:{evidence:'exact',answer:false},answerText:q.options[q.correct],pickedText:q.options[wrong]});
+ assert.notEqual(ng.line,'つながった！');assert.equal(ng.line,'根拠はつながった');assert.equal(ng.picked,q.options[wrong]);assert.equal(ng.float,false);
+ const h=B.html(ng);assert(h.includes('eb-target-picked'));assert(h.includes(q.options[wrong]));assert(h.includes('data-answer="review"'));
+ for(const v of ['extra','partial','missing'])assert.notEqual(B.view({segments:segs,question:q,selected:['s2'],phase:'result',outcome:{evidence:v,answer:true},answerText:'x'}).line,'つながった！',v);
 });
