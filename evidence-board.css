@@ -100,3 +100,16 @@ header .brand:disabled{opacity:1;cursor:default}header .brand:disabled:hover{box
 .large .eb-card{font-size:.9rem}
 @media (prefers-reduced-motion:reduce){.eb-seg.is-new[aria-pressed=true] .segtext,.eb-seg.is-glow,.eb-seg.eb-hint,.eb-thread,.eb-target.is-float .eb-target-a{animation:none}.eb-seg.eb-hint::after{animation:none;left:auto;right:.6rem;bottom:.1rem}.eb-card{transition:none}.eb-dots li.is-now{transform:none}}
 @media print{.eb-teacher-only{display:block}.eb-aids,.eb-desk-top,.eb-threads{display:none!important}}
+/* rc.81 review fixes: dock, table rows, notes after the text */
+.eb-play[data-phase=evidence] .eb-dock{position:sticky;bottom:0;z-index:5;margin:0 -.8rem -.7rem;padding:.3rem .8rem .6rem;background:linear-gradient(#fffdf600,var(--paper) .6rem);border-radius:0 0 16px 16px}
+.contrast .eb-play[data-phase=evidence] .eb-dock{background:#fff}
+.eb-dock .eb-board{margin-top:.2rem;box-shadow:0 -4px 14px #1b2b3a14}
+.eb-dock .eb-cards{max-height:24vh;overflow:auto}
+.eb-note{margin:.4rem 0 0;font-size:.82rem}
+.eb-passage button,.eb-passage .long-jump{min-height:48px}
+.eb-passage .apt-row-btn{min-width:48px}
+.apt-row-btn.eb-row.is-glow{border:2px solid #e0a300;box-shadow:0 0 0 4px #ffe48a;animation:eb-glow 1.3s ease-in-out infinite alternate;opacity:1}
+.apt-row-btn.eb-row:disabled{opacity:.9}
+tr.eb-row-glow{background:#fff6d2}
+.contrast .apt-row-btn.eb-row.is-glow{border:3px solid #000;box-shadow:none;animation:none;outline:3px dashed #000}
+@media (prefers-reduced-motion:reduce){.apt-row-btn.eb-row.is-glow{animation:none}}

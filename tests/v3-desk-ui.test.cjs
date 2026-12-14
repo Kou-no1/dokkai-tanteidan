@@ -70,3 +70,33 @@ test('teacher page has grades, exam, print, study code, guides; case catalog use
  b.click('caseLevel:master');assert.equal((b.html.match(/class="card cf-file"/g)||[]).length,10);
  b.click('teacherHome');b.click('caseTeacher');assert(b.html.includes('data-act="caseLevel:3"'));assert(b.html.includes('cf-source-id'));b.click('caseLevel:3');assert.equal((b.html.match(/class="card cf-file"/g)||[]).length,2);
 });
+
+const solve=(b,q,ok=true)=>{for(const id of q.evidence[0])b.click('caseClue:'+id);b.click('caseNext');b.click('caseAnswer:'+(ok?q.correct:(q.correct+1)%q.options.length));b.click('caseCheck');b.click('caseAdvance');};
+test('review fixes: no retrace carry-over, logo only inert on the first screen, desk review has a way back',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;assert.equal(b.els['#home'].disabled,true);
+ b.click('caseClue:s2');assert.equal(b.els['#home'].disabled,true,'still the first screen while collecting');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');assert.equal(b.els['#home'].disabled,false,'after submitting the logo works again');
+ b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));
+ // leave without advancing, open a story case: nothing is pre-pressed
+ b.click('moreHome');b.click('caseStoryHome');const map=acts(b.html).find(a=>a.startsWith('caseStoryMap:'));b.click(map);const open=acts(b.html).find(a=>a.startsWith('caseStoryOpen:'));b.click(open);
+ assert(b.html.includes('data-act="caseClue:s1"'));assert(!/data-act="caseClue:[^"]+"[^>]*aria-pressed="true"/.test(b.html),'no sentence pre-pressed');assert(!b.html.includes('is-glow'));assert(!b.html.includes('data-card='));
+ // desk review: the way back to the report exists
+ const b2=boot(),x=D.resolve(P,'CF01');for(const q of x.items)solve(b2,q,false);const rv=acts(b2.html).find(a=>a.startsWith('caseReview:'));assert(rv);b2.click(rv);assert(b2.html.includes('data-act="caseReturn"'));assert.equal(b2.els['#home'].disabled,false);
+});
+test('review fixes: second case stays CF08 after the board detour; the top-screen report follows the latest investigation',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES,x=D.resolve(P,'CF01');for(const q of x.items)solve(b,q,false);
+ b.click('caseBoard:CF01');b.click('caseBoardBack');assert(b.html.includes('data-act="caseNextCase"'));
+ b.click('caseHome');b.click('caseOpen:CF01');for(const q of x.items)solve(b,q,true);b.click('home');assert(b.html.includes('cf-report'));assert(!acts(b.html).some(a=>a.startsWith('caseReview:')),'latest 3/3 report on the top screen');
+ b.click('caseNextCase');assert(text(b.html).includes('ほんを かえす はこの なぞ'));
+});
+test('review fixes: a grade chosen before playing applies at once; today never picks a table/graph case',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;b.click('teacherHome');b.click('grade:6');b.click('home');const id=D.today(P,'master',new Date());assert(text(b.html).includes(D.resolve(P,id).c.title));assert(!D.resolve(P,id).p.sources);
+ for(const band of ['novice','regular','master'])for(let k=0;k<30;k++){const t=D.resolve(P,D.today(P,band,new Date(2027,0,1+k)));assert(!t.p.sources&&!t.c.hard,band+' '+t.c.id);}
+ assert.deepEqual([...new Set(Array.from({length:30},(_,k)=>D.today(P,'master',new Date(2027,0,1+k))))].sort(),['CF05','CF06','CF11','CF12']);
+});
+
+test('all 24 learning entries (incl. 受験実戦モード) appear exactly once across 「もっと見る」 and 「先生・保護者へ」',()=>{
+ const b=boot();b.click('moreHome');const more=b.html;b.click('teacherHome');const teacher=b.html;const cards=h=>[...h.matchAll(/<button[^>]*class="card[^"]*"[^>]*>/g)].map(x=>x[0].match(/data-act="([^"]+)"/)[1]);
+ const all=[...cards(more),...cards(teacher)];assert.equal(all.length,24);assert.equal(new Set(all).size,24);
+ for(const id of ["trialHome","r08Home","courseHome","free","unknown","logicHome","miniHome","readingMapHome","vocabHome","choiceLab","longRead","writingLabHome","techMap","techniques","exam","aptitude","transfer","infoLab","functions","review","skillreport","records","printStudio","studyCode"])assert(all.includes(id),id);
+ for(const id of ["exam","trialHome","aptitude","printStudio","studyCode"])assert(cards(teacher).includes(id),id);
+});
