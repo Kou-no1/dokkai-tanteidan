@@ -124,3 +124,8 @@ tr.eb-row-glow{background:#fff6d2}
 .eb-row{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .apt-row-btn.eb-row.is-touch{background:#fff6d2}
 main:has(.eb-play) button{min-height:48px}
+.eb-dock .eb-empty{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eb-dock .eb-board{padding:.25rem .4rem}
+.eb-dock.is-tight .eb-target{display:none}
+.eb-dock.is-tight .eb-board{min-height:1.6rem}
+.eb-play[data-phase=evidence] .eb-dock.is-static{position:static;box-shadow:none}

@@ -88,6 +88,8 @@ function bindTrace(root,onTrace,w=g){const doc=root?.ownerDocument||w?.document;
 }
 // When a sentence or table row gets focus (Tab, screen reader), scroll it above the docked board instead of behind it.
 function bindDockFocus(root,w=g){if(!root||typeof root.addEventListener!=='function'||root.__ebDock)return false;root.__ebDock=true;root.addEventListener('focusin',e=>{const t=e.target?.closest?.('.eb-seg,.eb-row,.eb-passage button');const dock=root.querySelector?.('.eb-dock');if(!t||!dock?.getBoundingClientRect||dock.contains(t))return;const d=dock.getBoundingClientRect(),r=t.getBoundingClientRect();if(r.bottom>d.top-6){const by=Math.min(r.bottom-d.top+12,r.top-80);if(by>0)w.scrollBy?.(0,by);}});return true;}
-const api={VERDICTS,bindDockFocus,toggle,strokeMode,cards,brief,line,closest,view,retrace,html,offsetIn,drawThreads,fly,bindTrace};
+// The docked board must never cover the first sentence: fold its question card (the question is shown above), and if that is still not enough, undock it.
+function fitDock(root,w=g){const dock=root?.querySelector?.('.eb-dock'),first=root?.querySelector?.('.eb-seg,.eb-row');if(!dock?.classList||!first?.getBoundingClientRect)return '';const over=()=>first.getBoundingClientRect().bottom>dock.getBoundingClientRect().top+1;dock.classList.remove('is-tight','is-static');if(!over())return 'docked';dock.classList.add('is-tight');if(!over())return 'tight';dock.classList.add('is-static');return 'static';}
+const api={VERDICTS,bindDockFocus,fitDock,toggle,strokeMode,cards,brief,line,closest,view,retrace,html,offsetIn,drawThreads,fly,bindTrace};
 if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiEvidenceBoard=api;
 })(globalThis);
