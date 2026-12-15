@@ -109,3 +109,21 @@ test('review fixes: next case right after returning from the board is CF08 (dire
  const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01');for(const q of x.items)solve(b,q,false);
  b.click('caseBoard:CF01');b.click('caseBoardBack');assert(b.html.includes('cf-report'));b.click('caseNextCase');assert(text(b.html).includes('ほんを かえす はこの なぞ'));assert.equal(b.els['#home'].disabled,true);
 });
+
+test('third review: retrace belongs to each investigation (no mixing between the desk and a catalog run; kept across trips)',()=>{
+ const b=boot();
+ // desk CF01: s2 + wrong answer, left missing (not fixed)
+ b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');assert(b.html.includes('data-fixed="false"'));
+ // catalog CF01: s4 only, then fix with s1
+ b.click('moreHome');b.click('caseHome');b.click('caseOpen:CF01');b.click('caseClue:s4');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));
+ // back home: the desk run was never fixed
+ b.click('home');assert(b.html.includes('data-verdict="missing"'));assert(b.html.includes('data-fixed="false"'),'desk must not inherit the catalog retrace');assert(!text(b.html).includes('なおして つながった'));
+ // fix the desk run, open another case, come back: still fixed
+ b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));b.click('moreHome');b.click('caseHome');b.click('caseOpen:CF02');b.click('home');assert(b.html.includes('data-fixed="true"'),'desk keeps its own fixed practice');
+ // the next question starts clean
+ b.click('caseAdvance');assert(!b.html.includes('data-retraced'));assert(!/data-act="caseClue:[^"]+"[^>]*aria-pressed="true"/.test(b.html));
+});
+test('third review: no guide toggle on any desk case (CF08 home keeps 3 controls)',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01');for(const q of x.items)solve(b,q,true);b.click('caseNextCase');
+ assert(text(b.html).includes('ほんを かえす はこの なぞ'));assert.deepEqual(acts(b.html).filter(a=>!/^(caseClue|caseNext|caseRead|stopSpeech)\b/.test(a)),['moreHome']);
+});
