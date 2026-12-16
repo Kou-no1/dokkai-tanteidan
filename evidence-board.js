@@ -86,11 +86,16 @@ function bindTrace(root,onTrace,w=g){const doc=root?.ownerDocument||w?.document;
  doc.addEventListener('pointerup',end);doc.addEventListener('pointercancel',()=>{stroke?.first?.classList?.remove('is-touch');stroke=null;});
  root.addEventListener('click',e=>{if(swallow&&e.target?.closest?.('.eb-seg,.eb-row')){swallow=false;e.stopPropagation();e.preventDefault();}},true);return true;
 }
-// When a sentence or table row gets focus (Tab, screen reader), scroll it above the docked board instead of behind it.
-function bindDockFocus(root,w=g){if(!root||typeof root.addEventListener!=='function'||root.__ebDock)return false;root.__ebDock=true;let pressedAt=-1e9;root.addEventListener('pointerdown',()=>{pressedAt=Date.now();},true);root.addEventListener('focusin',e=>{if(Date.now()-pressedAt<800)return;if(e.target?.matches&&!e.target.matches(':focus-visible'))return;const t=e.target?.closest?.('.eb-seg,.eb-row,.eb-passage button');const dock=root.querySelector?.('.eb-dock');if(!t||!dock?.getBoundingClientRect||dock.contains(t))return;const d=dock.getBoundingClientRect(),r=t.getBoundingClientRect();if(r.bottom>d.top-6){const by=Math.min(r.bottom-d.top+12,r.top-80);if(by>0)w.scrollBy?.(0,by);}});return true;}
+// Keep a keyboard-focused sentence or table row clear of the docked board. Only the focus that a press itself causes
+// (the pressed sentence, re-rendered with the same data-act) is left alone, so a tap never scrolls; Tab right after a tap still does.
+function clearOfDock(root,t,w=g){const dock=root?.querySelector?.('.eb-dock');if(!t?.getBoundingClientRect||!dock?.getBoundingClientRect||dock.contains(t))return 0;const d=dock.getBoundingClientRect(),r=t.getBoundingClientRect();let by=0;if(r.bottom>d.top-6)by=Math.min(r.bottom-d.top+12,r.top-80);else if(r.top<70)by=r.top-80;if(by)w.scrollBy?.(0,by);return by;}
+function bindDockFocus(root,w=g){if(!root||typeof root.addEventListener!=='function'||root.__ebDock)return false;root.__ebDock=true;let pressed={act:null,at:-1e9};
+ root.addEventListener('pointerdown',e=>{const b=e.target?.closest?.('.eb-seg,.eb-row')||e.target?.closest?.('tr')?.querySelector?.('.eb-row');pressed={act:b?.dataset?.act||null,at:Date.now()};},true);
+ root.addEventListener('keydown',()=>{pressed={act:null,at:-1e9};},true);
+ root.addEventListener('focusin',e=>{const t=e.target?.closest?.('.eb-seg,.eb-row,.eb-passage button');if(!t)return;if(pressed.act&&t.dataset?.act===pressed.act&&Date.now()-pressed.at<1500)return;clearOfDock(root,t,w);});return true;}
 // The docked board stays docked so traced cards and 「手がかりを決める」 are always in view. When the first sentence is on screen
 // and the dock crosses it (large text, long first sentence), the dock's one-line question card folds away (the question is shown above).
 function fitDock(root,w=g){const dock=root?.querySelector?.('.eb-dock'),first=root?.querySelector?.('.eb-seg,.eb-row');if(!dock?.classList||!first?.getBoundingClientRect)return '';dock.classList.remove('is-tight','is-static');const f=first.getBoundingClientRect(),d=dock.getBoundingClientRect();if(f.top<d.top&&f.bottom>d.top+1){dock.classList.add('is-tight');return 'tight';}return 'docked';}
-const api={VERDICTS,bindDockFocus,fitDock,toggle,strokeMode,cards,brief,line,closest,view,retrace,html,offsetIn,drawThreads,fly,bindTrace};
+const api={VERDICTS,bindDockFocus,clearOfDock,fitDock,toggle,strokeMode,cards,brief,line,closest,view,retrace,html,offsetIn,drawThreads,fly,bindTrace};
 if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiEvidenceBoard=api;
 })(globalThis);

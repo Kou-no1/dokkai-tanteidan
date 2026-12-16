@@ -136,3 +136,7 @@ header .brand:not(:disabled)::after{content:'⌂';position:absolute;left:30px;to
 .apt-source tr:has(.eb-row){touch-action:pan-y}
 /* docked cards are a two-line preview (the full sentence is in the text right above); the result board shows full cards */
 .eb-dock .eb-card-text{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* rc.81 fourth review: 48px touch targets on every screen (style.css had 44px in several places) */
+main button,header button{min-height:48px}
+.rail button,.apt-filter .rail button,.long-return button,.long-map button,.learning-grades button,.learning-plan button,.mini-step-nav button,.apt-row-btn,.cf-source .apt-row-btn,.cf-guide-toggle,.home-back,.hero-motion{min-height:48px}
+.exam-choice-all summary,.trial-review summary,.cf-cast summary,main summary{min-height:48px;display:flex;align-items:center}
