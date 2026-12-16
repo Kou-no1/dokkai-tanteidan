@@ -1,0 +1,129 @@
+const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),path=require('node:path');
+const src=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+// Boot the real app.js with the full script order from index.html in a minimal DOM stub.
+function boot(saved){const g={};const order=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(n=>n!=='app.js');
+ const keep=['DokkaiCaseFiles','DokkaiEvidenceBoard','DokkaiDiscovery','DokkaiNotebook','DokkaiLessonGuide','DokkaiFinalCase','ExamTrial','DokkaiHero','DokkaiHeroMedia','LogicLab'];
+ for(const n of order){try{new Function('globalThis','module',src(n))(g,undefined);}catch(e){if(!/scene-rain/.test(n))throw Error(n+': '+e.message);}}
+ for(const k of Object.keys(g))globalThis[k]=g[k];
+ const storage=saved?{...saved}:{},events={};let html='';
+ const stub={focus(){},scrollIntoView(){}};const main={get innerHTML(){return html},set innerHTML(v){html=v},querySelector(s){return s==='#question-work'&&!html.includes('id="question-work"')?null:stub},querySelectorAll(){return []},focus(){},addEventListener(k,fn){events[k]=fn}};
+ const els={};const body={classes:new Set(),classList:{toggle(c,on){on?body.classes.add(c):body.classes.delete(c)}}};
+ const document={querySelector(s){return s==='#main'?main:(els[s]??={textContent:'',addEventListener(k,fn){this['on'+k]=fn}})},documentElement:{classList:{toggle(){}}},body};
+ const window={scrollTo(){},addEventListener(){},print(){}};const localStorage={getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v}};
+ new Function('PASSAGES','Engine','Curriculum','ReadingAid','ChoiceLab','LongRead','Aptitude','InfoLab','PrintStudio','document','window','localStorage','navigator','location',src('app.js'))(g.PASSAGES,g.Engine,g.Curriculum,g.ReadingAid,g.ChoiceLab,g.LongRead,g.Aptitude,g.InfoLab,g.PrintStudio,document,window,localStorage,{},{protocol:'file:'});
+ return {g,storage,body,els,get html(){return html},click(a){events.click({target:{closest:()=>({dataset:{act:a},disabled:false})}})}};}
+const acts=h=>[...h.matchAll(/data-act="([^"]+)"/g)].map(m=>m[1]);
+const text=h=>h.replace(/<rt>[^<]*<\/rt>|<rp>[^<]*<\/rp>/g,'').replace(/<[^>]+>/g,'');
+const KEY='manabitane.s13.dokkai.preview.v1';
+
+test('fresh start: 0 taps to CF01 investigation; no grade picker, menus, hero, numbers or notices on the first screen',()=>{
+ const b=boot(),h=b.html,t=text(h);
+ assert(t.includes('あかい かさの あしあと'));assert(t.includes('みおが いちばん さきに したことは？'));
+ for(const s of ['s1','s2','s3','s4'])assert(h.includes('data-act="caseClue:'+s+'"'));assert(h.includes('class="eb-board"'));assert(h.includes('data-act="caseNext"'));
+ assert(!h.includes('data-act="grade:'));assert(!h.includes('data-home-group'));assert(!h.includes('hero-banner'));assert(!h.includes('hero-stats'));assert(!h.includes('なんねんせい'));assert(!h.includes('何を学びたい'));
+ assert(!/学習記録|保存|教員レビュー/.test(t.replace(/本編教材：[^）]*）/,'')));assert(b.body.classes.has('eb-desk'));assert.equal(b.els['#home'].disabled,true,'logo not pressable on the top screen');
+ // Only play actions and reading aids, plus one link out; header adds 先生・保護者へ and 文字・設定.
+ const other=acts(h).filter(a=>!/^(caseClue|caseNext|caseRead|stopSpeech)\b/.test(a));assert.deepEqual(other,['moreHome']);
+ assert(h.includes('eb-hint'));assert(t.includes('文を なぞって、てがかりを さがそう'));assert(h.includes('eb-teacher-only'));
+ assert.equal(b.storage[KEY],undefined,'opening does not write storage');
+});
+
+test('trace / untrace makes a card on the board; answer and correct evidence stay hidden until 「たしかめる」',()=>{
+ const b=boot();b.click('caseClue:s2');assert(b.html.includes('data-act="caseClue:s2"'));assert(/caseClue:s2"[^>]*aria-pressed="true"/.test(b.html));assert(b.html.includes('data-card="s2"'));
+ b.click('caseClue:s2');assert(!b.html.includes('data-card="s2"'));b.click('caseClue:s2');
+ b.click('caseNext');assert(b.html.includes('data-act="caseAnswer:0"'));const before=b.html;
+ assert(!before.includes('eb-target-a'));assert(!before.includes('is-glow'));assert(!before.includes('data-verdict'));assert(!before.includes('cf-result'));
+ b.click('caseAnswer:0');assert(!b.html.includes('eb-target-a'));b.click('caseCheck');
+ const h=b.html;assert(h.includes('data-verdict="missing"'));assert(/caseClue:s1"[^>]*class="segment eb-seg is-glow|class="segment eb-seg is-glow[^"]*"[^>]*data-act="caseClue:s1"/.test(h)||h.includes('is-glow'));assert(text(h).includes('光る文をなぞろう')||text(h).includes('ひかる 文を なぞろう'));assert(h.includes('eb-target-a'));
+ // retrace the glowing sentence: practice only, the board completes
+ assert(text(h).includes('えらんだ'),'chosen answer visible');assert(h.includes('eb-target-picked'));
+ b.click('caseClue:s1');assert(b.html.includes('data-complete="true"'));assert(b.html.includes('data-fixed="true"'));assert(text(b.html).includes('なおして つながった'));assert(!text(b.html).includes('つながった！'),'fixed result is not shown as a hit');assert(b.html.includes('eb-dropped'));
+});
+
+test('exact result: threads, answer floats, 「わかった！」 1–2 sentences and the 根拠 naming only on case 1 question 1',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01');
+ for(let i=0;i<3;i++){const q=x.items[i];for(const id of q.evidence[0])b.click('caseClue:'+id);b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');const h=b.html,t=text(h);
+  assert(h.includes('data-verdict="exact"'));assert(h.includes('is-float'));assert(t.includes('つながった！'));assert(t.includes('わかった！'));assert(h.includes('data-discovery-evidence="exact"'));
+  assert.equal(t.includes('答えの もとに なる 文が『根拠』。')||t.includes('答えの もとに なる 文が『根拠』'),i===0,'naming once');assert(!/\d+\s*点|順位/.test(t));
+  b.click('caseAdvance');}
+ assert(b.html.includes('cf-report'));assert(b.html.includes('data-act="caseNextCase"'));assert(b.html.includes('data-act="caseBoard:CF01"'));assert(text(b.html).includes('教科書の 1ページで'));
+ b.click('caseNextCase');assert(text(b.html).includes('ほんを かえす はこの なぞ'),'second case for a first-timer is CF08');assert(b.html.includes('data-act="moreHome"'));
+ // home keeps the current desk case
+ b.click('moreHome');b.click('home');assert(text(b.html).includes('ほんを かえす はこの なぞ'));
+ // evidence shelf in the notebook (page session only)
+ b.click('notebook');assert(b.html.includes('data-shelf="CF01"'));assert.equal(b.storage[KEY],undefined,'case files never write the study record');
+});
+
+test('old saved data: grade band gives 「今日の事件」, records and settings survive, storage is not rewritten',()=>{
+ const g={};new Function('globalThis',src('content.js'))(g);
+ for(const [grade,band] of [[4,'regular'],[1,'novice'],[6,'master'],[null,'novice']]){
+  const saved={version:1,grade,unit:null,settings:{large:true,contrast:false,ruby:true,slowSpeech:false},attempts:[{qid:'S13-T01-Q1',answer:1,selected:['s1'],reason:'self',hint:false,time:'2026-12-01T00:00:00.000Z'}],resume:null};
+  const raw=JSON.stringify(saved),b=boot({[KEY]:raw}),D=b.g.DokkaiCaseFiles,id=D.today(b.g.PASSAGES,band,new Date()),x=D.resolve(b.g.PASSAGES,id);
+  assert(text(b.html).includes(x.c.title.replace(/<[^>]+>/g,'')),grade+' '+id);assert(text(b.html).includes('今日の事件')||text(b.html).includes('きょうの 事件'));assert.equal(b.storage[KEY],raw);
+  b.click('records');assert(b.html.length>0);b.click('notebook');assert.equal(b.storage[KEY],raw);}
+});
+
+test('teacher page has grades, exam, print, study code, guides; case catalog uses play words for children and grades for teachers',()=>{
+ const b=boot();b.click('teacherHome');const h=b.html;for(let n=1;n<=6;n++)assert(h.includes('data-act="grade:'+n+'"'));for(const a of ['exam','printStudio','studyCode','adult','caseTeacher'])assert(h.includes('data-act="'+a+'"'),a);assert(text(h).includes('学習記録はこの端末内のみ'));
+ b.click('moreHome');assert.equal(b.els['#home'].disabled,false,'logo goes home from other screens');assert(b.html.includes('hero'));assert(b.html.includes('cf-office'));assert(!b.html.includes('data-act="grade:'));
+ b.click('caseHome');assert(b.html.includes('data-act="caseLevel:novice"'));assert(b.html.includes('data-act="caseLevel:master"'));assert(!b.html.includes('data-act="caseLevel:3"'));assert(text(b.html).includes('見習い'));assert(!b.html.includes('cf-source-id'));
+ b.click('caseLevel:master');assert.equal((b.html.match(/class="card cf-file"/g)||[]).length,10);
+ b.click('teacherHome');b.click('caseTeacher');assert(b.html.includes('data-act="caseLevel:3"'));assert(b.html.includes('cf-source-id'));b.click('caseLevel:3');assert.equal((b.html.match(/class="card cf-file"/g)||[]).length,2);
+});
+
+const solve=(b,q,ok=true)=>{for(const id of q.evidence[0])b.click('caseClue:'+id);b.click('caseNext');b.click('caseAnswer:'+(ok?q.correct:(q.correct+1)%q.options.length));b.click('caseCheck');b.click('caseAdvance');};
+test('review fixes: no retrace carry-over; logo inert while the desk (home) is on screen, active in reviews and elsewhere; desk review has a way back',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;assert.equal(b.els['#home'].disabled,true);
+ b.click('caseClue:s2');assert.equal(b.els['#home'].disabled,true,'still the first screen while collecting');b.click('caseNext');assert.equal(b.els['#home'].disabled,true);b.click('caseAnswer:0');b.click('caseCheck');assert.equal(b.els['#home'].disabled,true,'result on the desk is still home');
+ b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));
+ // leaving and coming back keeps the completed practice
+ b.click('moreHome');assert.equal(b.els['#home'].disabled,false,'other screens: logo goes home');b.click('home');assert(b.html.includes('data-fixed="true"'),'retrace survives a trip away');assert(text(b.html).includes('なおして つながった'));
+ // leave without advancing, open a story case: nothing is pre-pressed
+ b.click('moreHome');b.click('caseStoryHome');const map=acts(b.html).find(a=>a.startsWith('caseStoryMap:'));b.click(map);const open=acts(b.html).find(a=>a.startsWith('caseStoryOpen:'));b.click(open);
+ assert(b.html.includes('data-act="caseClue:s1"'));assert(!/data-act="caseClue:[^"]+"[^>]*aria-pressed="true"/.test(b.html),'no sentence pre-pressed');assert(!b.html.includes('is-glow'));assert(!b.html.includes('data-card='));
+ // desk review: the way back to the report exists
+ const b2=boot(),x=D.resolve(P,'CF01');for(const q of x.items)solve(b2,q,false);const rv=acts(b2.html).find(a=>a.startsWith('caseReview:'));assert(rv);assert.equal(b2.els['#home'].disabled,true,'report on the desk is home');b2.click(rv);assert(b2.html.includes('data-act="caseReturn"'));assert.equal(b2.els['#home'].disabled,false,'review: logo returns to the report');b2.click('home');assert(b2.html.includes('cf-report'));
+ // CF08 (second desk case) is home too
+ b2.click('caseNextCase');assert.equal(b2.els['#home'].disabled,true);b2.click('caseHome');assert.equal(b2.els['#home'].disabled,false);b2.click('caseOpen:CF02');assert.equal(b2.els['#home'].disabled,false,'a case opened from the catalog is not home');b2.click('home');assert(text(b2.html).includes('ほんを かえす はこの なぞ'));
+});
+test('review fixes: second case stays CF08 after the board detour; the top-screen report follows the latest investigation',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES,x=D.resolve(P,'CF01');for(const q of x.items)solve(b,q,false);
+ b.click('caseBoard:CF01');b.click('caseBoardBack');assert(b.html.includes('data-act="caseNextCase"'));
+ b.click('caseHome');b.click('caseOpen:CF01');for(const q of x.items)solve(b,q,true);b.click('home');assert(b.html.includes('cf-report'));assert(!acts(b.html).some(a=>a.startsWith('caseReview:')),'latest 3/3 report on the top screen');
+ b.click('caseNextCase');assert(text(b.html).includes('ほんを かえす はこの なぞ'));
+});
+test('review fixes: a grade chosen before playing applies at once; today never picks a table/graph case',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;b.click('teacherHome');b.click('grade:6');b.click('home');const id=D.today(P,'master',new Date());assert(text(b.html).includes(D.resolve(P,id).c.title));assert(!D.resolve(P,id).p.sources);
+ for(const band of ['novice','regular','master'])for(let k=0;k<30;k++){const t=D.resolve(P,D.today(P,band,new Date(2027,0,1+k)));assert(!t.p.sources&&!t.c.hard,band+' '+t.c.id);}
+ assert.deepEqual([...new Set(Array.from({length:30},(_,k)=>D.today(P,'master',new Date(2027,0,1+k))))].sort(),['CF05','CF06','CF11','CF12']);
+});
+
+test('all 24 learning entries (incl. 受験実戦モード) appear exactly once across 「もっと見る」 and 「先生・保護者へ」',()=>{
+ const b=boot();b.click('moreHome');const more=b.html;b.click('teacherHome');const teacher=b.html;const cards=h=>[...h.matchAll(/<button[^>]*class="card[^"]*"[^>]*>/g)].map(x=>x[0].match(/data-act="([^"]+)"/)[1]);
+ const all=[...cards(more),...cards(teacher)];assert.equal(all.length,24);assert.equal(new Set(all).size,24);
+ for(const id of ["trialHome","r08Home","courseHome","free","unknown","logicHome","miniHome","readingMapHome","vocabHome","choiceLab","longRead","writingLabHome","techMap","techniques","exam","aptitude","transfer","infoLab","functions","review","skillreport","records","printStudio","studyCode"])assert(all.includes(id),id);
+ for(const id of ["exam","trialHome","aptitude","printStudio","studyCode"])assert(cards(teacher).includes(id),id);
+});
+
+test('review fixes: next case right after returning from the board is CF08 (direct repro)',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01');for(const q of x.items)solve(b,q,false);
+ b.click('caseBoard:CF01');b.click('caseBoardBack');assert(b.html.includes('cf-report'));b.click('caseNextCase');assert(text(b.html).includes('ほんを かえす はこの なぞ'));assert.equal(b.els['#home'].disabled,true);
+});
+
+test('third review: retrace belongs to each investigation (no mixing between the desk and a catalog run; kept across trips)',()=>{
+ const b=boot();
+ // desk CF01: s2 + wrong answer, left missing (not fixed)
+ b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');assert(b.html.includes('data-fixed="false"'));
+ // catalog CF01: s4 only, then fix with s1
+ b.click('moreHome');b.click('caseHome');b.click('caseOpen:CF01');b.click('caseClue:s4');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));
+ // back home: the desk run was never fixed
+ b.click('home');assert(b.html.includes('data-verdict="missing"'));assert(b.html.includes('data-fixed="false"'),'desk must not inherit the catalog retrace');assert(!text(b.html).includes('なおして つながった'));
+ // fix the desk run, open another case, come back: still fixed
+ b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));b.click('moreHome');b.click('caseHome');b.click('caseOpen:CF02');b.click('home');assert(b.html.includes('data-fixed="true"'),'desk keeps its own fixed practice');
+ // the next question starts clean
+ b.click('caseAdvance');assert(!b.html.includes('data-retraced'));assert(!/data-act="caseClue:[^"]+"[^>]*aria-pressed="true"/.test(b.html));
+});
+test('third review: no guide toggle on any desk case (CF08 home keeps 3 controls)',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01');for(const q of x.items)solve(b,q,true);b.click('caseNextCase');
+ assert(text(b.html).includes('ほんを かえす はこの なぞ'));assert.deepEqual(acts(b.html).filter(a=>!/^(caseClue|caseNext|caseRead|stopSpeech)\b/.test(a)),['moreHome']);
+});
