@@ -139,4 +139,5 @@ header .brand:not(:disabled)::after{content:'⌂';position:absolute;left:30px;to
 /* rc.81 fourth review: 48px touch targets on every screen (style.css had 44px in several places) */
 main button,header button{min-height:48px}
 .rail button,.apt-filter .rail button,.long-return button,.long-map button,.learning-grades button,.learning-plan button,.mini-step-nav button,.apt-row-btn,.cf-source .apt-row-btn,.cf-guide-toggle,.home-back,.hero-motion{min-height:48px}
-.exam-choice-all summary,.trial-review summary,.cf-cast summary,main summary{min-height:48px;display:flex;align-items:center}
+.cf-cast summary{min-height:48px}
+.exam-choice-all summary,.trial-review summary,main summary:not(.cf-cast summary){min-height:48px;box-sizing:border-box;padding-top:.7rem;padding-bottom:.7rem}
