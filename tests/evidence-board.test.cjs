@@ -11,7 +11,7 @@ test('trace, un-trace and stroke mode keep selection order and ignore unknown se
  assert.deepEqual(B.cards(segs,sel).map(c=>c.id),['s2','s1']);
 });
 
-test('before submission the board never shows the answer, glowing sentences or threads (all 18 cases, every phase)',()=>{
+test('before submission the board never shows the answer, glowing sentences or threads (all 19 cases, every phase)',()=>{
  for(const c of D.cases){const x=D.resolve(P,c.id);for(const q of x.items){const others=x.p.segments.map(s=>s.id);for(const phase of ['evidence','choice']){const b=B.view({segments:x.p.segments,question:q,selected:others.slice(0,2),phase,outcome:{evidence:'exact',answer:true},answerText:q.options[q.correct]});
   assert.equal(b.submitted,false);assert.equal(b.answer,null);assert.deepEqual(b.glow,[]);assert.deepEqual(b.threads,[]);assert.equal(b.verdict,null);assert(b.cards.every(k=>k.state==='picked'));
   const html=B.html(b);assert(!html.includes('eb-target-a'));assert(!html.includes('data-verdict'));assert(!/data-threads="[^"]+"/.test(html));}}}
@@ -51,8 +51,8 @@ test('「わかった！」 keeps at most two sentences of the existing explanat
  const html=B.html(B.view({segments:[{id:'s1',text:'<b>'}],question:{prompt:'"q"'},selected:['s1']}));assert(!html.includes('<b>'));assert(html.includes('&lt;b&gt;'));assert(!/点|順位|ランキング/.test(html));
 });
 
-test('difficulty bands, today and next case: 見習い/一人前/名人 cover all 18 cases; first-timer second case is CF08',()=>{
- const all=D.bands.flatMap(b=>D.catalog(P,b.id).map(x=>x.c.id));assert.equal(all.length,18);assert.equal(new Set(all).size,18);
+test('difficulty bands, today and next case: 見習い/一人前/名人 cover all 19 cases; first-timer second case is CF08',()=>{
+ const all=D.bands.flatMap(b=>D.catalog(P,b.id).map(x=>x.c.id));assert.equal(all.length,19);assert.equal(new Set(all).size,19);
  assert.deepEqual(D.bands.map(b=>b.label),['見習い','一人前','名人']);
  assert(D.catalog(P,'novice').every(x=>x.p.grade<=2));assert(D.catalog(P,'regular').every(x=>x.p.grade>=3&&x.p.grade<=4));assert(D.catalog(P,'master').every(x=>x.p.grade>=5||x.c.hard));
  for(const id of ['CF13','CF14','CF15','CF16','CF17','CF18'])assert(D.catalog(P,'master').some(x=>x.c.id===id));
@@ -62,7 +62,7 @@ test('difficulty bands, today and next case: 見習い/一人前/名人 cover al
  assert.equal(D.nextCase(P,'CF01',['CF01'],true),'CF08');assert.notEqual(D.nextCase(P,'CF01',['CF01'],false),'CF08');assert.equal(D.nextCase(P,'CF01',['CF01','CF08'],true)!=='CF08',true);
  const x=D.resolve(P,'CF08');assert(x.items.some(q=>q.skill==='指示語'&&q.prompt.includes('この はこ')));
  // grade filters for teachers keep working
- for(let n=1;n<=6;n++)assert.equal(D.catalog(P,n).length,n<=4?2:5);assert.equal(D.catalog(P,'hard').length,6);assert.deepEqual(D.catalog(P,'bogus'),[]);
+ for(let n=1;n<=6;n++)assert.equal(D.catalog(P,n).length,n===2?3:n<=4?2:5);assert.equal(D.catalog(P,'hard').length,6);assert.deepEqual(D.catalog(P,'bogus'),[]);
 });
 
 test('success wording only when own evidence and answer both match; a wrong answer is shown next to the correct one',()=>{

@@ -18,7 +18,8 @@ const cases=[
  {"id":"CF15","source":"S13-T67","title":"広場の二つの計画","mission":"二人の筆者が重視することと、共通する考えを探ろう。","hard":true,"questionIds":["S13-T67-Q1","S13-T67-Q2","S13-T67-Q3"]},
  {"id":"CF16","source":"S13-T38","title":"大きく見えるグラフの謎","mission":"同じ数値のグラフを比べ、実際の差と目盛りを確認しよう。","hard":true,"questionIds":["S13-T38-Q1","S13-T38-Q2","S13-T38-Q3"]},
  {"id":"CF17","source":"S13-T58","title":"温度の記録を検証せよ","mission":"実験条件と表の数値を比べ、公平な比較ができる記録を見つけよう。","hard":true,"questionIds":["S13-T58-Q1","S13-T58-Q2","S13-T58-Q3"]},
- {"id":"CF18","source":"S13-T59","title":"見学に間に合う便を探せ","mission":"時刻表と徒歩時間、費用の条件を照合し、遅れの可能性も考えよう。","hard":true,"questionIds":["S13-T59-Q1","S13-T59-Q2","S13-T59-Q3"]}
+ {"id":"CF18","source":"S13-T59","title":"見学に間に合う便を探せ","mission":"時刻表と徒歩時間、費用の条件を照合し、遅れの可能性も考えよう。","hard":true,"questionIds":["S13-T59-Q1","S13-T59-Q2","S13-T59-Q3"]},
+ {"id":"CF19","source":"S13-T78","title":"「この」の なぞ","mission":"「この」が さす ものを さがそう。"}
 ];
 function resolve(P,id){const c=cases.find(x=>x.id===id),p=c&&Array.isArray(P)&&P.find(x=>x.id===c.source);if(!p||!Array.isArray(p.questions)||!Array.isArray(p.segments)||p.paragraphs||(c.hard?!sourceGroups(p).length:!!p.sources))return null;const items=c.questionIds?c.questionIds.map(qid=>p.questions.find(q=>q.id===qid)):p.questions;if(items.length!==3||new Set(items.map(q=>q?.id)).size!==3||!items.every(q=>q?.mode==='objective'&&q.options?.length>=2&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.options.length&&Array.isArray(q.evidence)&&q.evidence.length&&q.evidence.every(set=>Array.isArray(set)&&set.length&&set.every(id=>p.segments.some(s=>s.id===id)))))return null;return {c,p,items};}
 function sourceGroups(p){if(!Array.isArray(p?.sources)||p.sources.length<2||!Array.isArray(p.segments))return [];const ids=p.sources.flatMap(d=>Array.isArray(d.segmentIds)?d.segmentIds:[]);if(ids.length!==p.segments.length||new Set(ids).size!==ids.length||!ids.every(id=>p.segments.some(s=>s.id===id)))return [];if(new Set(p.sources.map(d=>d.id)).size!==p.sources.length||!p.sources.every(d=>typeof d.id==='string'&&/^d\d+$/.test(d.id)&&typeof d.title==='string'&&Array.isArray(d.segmentIds)&&d.segmentIds.length&&(d.kind==='text'||['table','bar','compare-bar'].includes(d.kind)&&Array.isArray(d.columns)&&Array.isArray(d.rows)&&d.rows.length===d.segmentIds.length&&d.rows.every(r=>Array.isArray(r)&&r.length===d.columns.length)&&(d.kind!=='compare-bar'||Array.isArray(d.scales)&&d.scales.length===2))))return [];return p.sources.map(d=>({...d,segments:d.segmentIds.map(id=>p.segments.find(s=>s.id===id))}));}
@@ -32,9 +33,11 @@ function dayNumber(date){const d=date instanceof Date&&Number.isFinite(date.getT
 // 「今日の事件」 opens on the top screen, which must show the stage without scrolling: cases built on tables/graphs (sources) stay in the 名人 list instead.
 function deskReady(x){return !!x&&!x.p.sources;}
 function today(P,band='novice',date=new Date()){const all=catalog(P,bands.some(b=>b.id===band)?band:'novice'),ready=all.filter(deskReady),list=ready.length?ready:all;if(!list.length)return null;return list[((dayNumber(date)%list.length)+list.length)%list.length].c.id;}
-// First case for a child without saved records is CF01; their second is CF08 (指示語「この はこ」).
-const FIRST_CASE='CF01',SECOND_CASE='CF08';
-function nextCase(P,currentId,solved=[],firstTimer=false){const done=new Set((Array.isArray(solved)?solved:[]).map(r=>typeof r==='string'?r:r?.id));if(firstTimer&&currentId===FIRST_CASE&&!done.has(SECOND_CASE)&&resolve(P,SECOND_CASE))return SECOND_CASE;const cur=resolve(P,currentId),list=catalog(P,bandOf(cur)||'novice');if(!list.length)return null;const i=Math.max(0,list.findIndex(x=>x.c.id===currentId));for(let k=1;k<=list.length;k++){const x=list[(i+k)%list.length];if(x.c.id!==currentId&&!done.has(x.c.id))return x.c.id;}return list[(i+1)%list.length].c.id;}
+// First case for a child without saved records is CF01; their second is CF08 and third is CF19.
+const FIRST_CASE='CF01',SECOND_CASE='CF08',THIRD_CASE='CF19';
+function nextCase(P,currentId,solved=[],firstTimer=false){const done=new Set((Array.isArray(solved)?solved:[]).map(r=>typeof r==='string'?r:r?.id));if(firstTimer&&currentId===FIRST_CASE&&!done.has(SECOND_CASE)&&resolve(P,SECOND_CASE))return SECOND_CASE;
+ if(firstTimer&&currentId===SECOND_CASE&&done.has(FIRST_CASE)&&!done.has(THIRD_CASE)&&resolve(P,THIRD_CASE))return THIRD_CASE;
+ const cur=resolve(P,currentId),list=catalog(P,bandOf(cur)||'novice');if(!list.length)return null;const i=Math.max(0,list.findIndex(x=>x.c.id===currentId));for(let k=1;k<=list.length;k++){const x=list[(i+k)%list.length];if(x.c.id!==currentId&&!done.has(x.c.id))return x.c.id;}return list[(i+1)%list.length].c.id;}
 function start(P,id){const x=resolve(P,id);if(!x)return null;return {...x,index:0,phase:'evidence',selected:[],answer:null,results:[]};}
 function edit(s,kind,value){if(!s||s.phase==='summary'||s.phase==='result')return s;if(kind==='clue'&&s.phase==='evidence'&&s.p.segments.some(x=>x.id===value))return {...s,selected:s.selected.includes(value)?s.selected.filter(x=>x!==value):[...s.selected,value]};if(kind==='next'&&s.phase==='evidence'&&s.selected.length)return {...s,phase:'choice'};if(kind==='answer'&&s.phase==='choice'&&Number.isInteger(value)&&value>=0&&value<s.items[s.index].options.length)return {...s,answer:value};if(kind==='back'&&s.phase==='choice')return {...s,phase:'evidence'};return s;}
 function check(s,E){if(!s||s.phase!=='choice'||!s.selected.length||s.answer===null||!E?.result)return s;const q=s.items[s.index],r=E.result(q,s.selected,s.answer);return {...s,phase:'result',results:[...s.results,{qid:q.id,selected:[...s.selected],answer:s.answer,correct:r.answer,evidence:r.evidence}]};}
@@ -253,7 +256,8 @@ const boardDefs=[
  {"id":"CF15","type":"compare","prompt":"二人の優先事項と結びの考えを整理しよう。","roles":["文章Aの冒頭の優先事項","文章Bの冒頭の優先事項","文章Aの結び","文章Bの結び"],"expected":["s1","s5","s4","s8"],"explanation":"二人は最初に重視することが異なるが、双方が選べる広場と利用後の見直しを大切にしている。"},
  {"id":"CF16","type":"compare","prompt":"二つの値、目盛りを見る助言、変化の原因の限界を区別しよう。","roles":["第1週の表の行","第2週の表の行","目盛りと数値への助言","原因についての記録の限界"],"expected":["s3","s4","s6","s2"],"explanation":"82％と86％の差は4ポイント。グラフの始点によって見え方は変わるが、変化の原因は分からない。"},
  {"id":"CF17","type":"compare","prompt":"実験の条件、同じ材料の二つの記録、結論の限界を整理しよう。","roles":["公平に比べる条件","布を巻いた60℃開始の記録","布を巻いた65℃開始の記録","先生による比較と結論の注意"],"expected":["s2","s5","s6","s9"],"explanation":"CとDは同じ布でも開始時の温度が違う。条件をそろえたA・B・Cを比べ、一回の記録からすべての条件に一般化しない。"},
- {"id":"CF18","type":"compare","prompt":"時刻と運賃の条件、B便の記録、現実の遅れへの備えをつなごう。","roles":["受付と徒歩時間の条件","乗車時刻と運賃の条件","B便の時刻表の行","予定と実際の遅れを分ける助言"],"expected":["s1","s2","s4","s8"],"explanation":"B便は9時20分到着、徒歩10分で9時30分、運賃420円。予定上は条件を満たすが遅れない保証はない。"}
+ {"id":"CF18","type":"compare","prompt":"時刻と運賃の条件、B便の記録、現実の遅れへの備えをつなごう。","roles":["受付と徒歩時間の条件","乗車時刻と運賃の条件","B便の時刻表の行","予定と実際の遅れを分ける助言"],"expected":["s1","s2","s4","s8"],"explanation":"B便は9時20分到着、徒歩10分で9時30分、運賃420円。予定上は条件を満たすが遅れない保証はない。"},
+ {"id":"CF19","type":"compare","prompt":"おった 人と あそんだ 人を くらべよう。","roles":["ふねを おった 人","ふねを うかべた 人","ひこうきを おった 人","ひこうきを とばした 人"],"expected":["s1","s4","s2","s5"],"explanation":"ゆいの ふねを けんが うかべ、けんの ひこうきを ゆいが とばしたよ。"}
 ];
 
 // Evidence boards are independent, temporary exercises with exact source quotations.
@@ -555,9 +559,11 @@ const artworkPlan=[
   "subject": "見学の時刻表",
   "brief": "バス停と停車中のバスを離れた視点で描く。",
   "avoid": "便名、時刻、運賃、経路、選択する便を示さない。"
- }
+ },
+ {"id":"CF19","subject":"ことばの ちょうさ","brief":"教室の机に閉じた無地の手帳とルーペ。","avoid":"人物、紙、折り紙、舟、飛行機、水、作る人と遊ぶ人の対応を描かない。"}
 ];
 const artworkReady={
+ CF19:{approved:true,path:'case-cf19.webp',width:960,height:540,bytes:98094,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
  CF01:{approved:true,path:'case-cf01.webp',width:960,height:540,bytes:151094,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
  CF02:{approved:true,path:'case-cf02.webp',width:960,height:540,bytes:101050,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
  CF03:{approved:true,path:'case-cf03.webp',width:960,height:540,bytes:139662,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
@@ -683,5 +689,5 @@ const guideMessages={
  ]
 };
 function guide(stage,grade=3){if(typeof stage!=='string'||!Object.hasOwn(guideMessages,stage))return null;const row=guideMessages[stage],character=cast.find(c=>c.id===row[0]),low=Number.isInteger(grade)&&grade>=1&&grade<=2;if(!character)return null;return {id:character.id,name:character.name,mark:character.mark,role:low?character.lowRole:character.role,text:row[low?1:2]};}
-const api={cases,bands,bandOf,gradeBand,dayNumber,deskReady,today,nextCase,FIRST_CASE,SECOND_CASE,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork,cast,portraitReady,portrait,guide};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
+const api={cases,bands,bandOf,gradeBand,dayNumber,deskReady,today,nextCase,FIRST_CASE,SECOND_CASE,THIRD_CASE,resolve,catalog,sourceGroups,start,edit,check,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork,cast,portraitReady,portrait,guide};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
 })(globalThis);
