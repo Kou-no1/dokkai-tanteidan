@@ -67,3 +67,12 @@ Q1・Q2 は CF08 と同じく指示対象が初出する文を採用。Q3 の en
 
 - `node --test tests/*.test.cjs` は634件合格、失敗0。
 - `node scripts/browser-qa.cjs` は4幅・オフライン・A4 PDFを含めて合格。通常教材のPDFは156件。T78の問題・解答各2ページを含み、全体で844ページを画像化、377ページをグレー出力。全ページの目視は未実施。
+
+## Claude レビュー（e777b47）への対応
+
+- S13-T78-Q3 の選択肢と理由を旧③・①・②の順に移し、`correct` を 0 に変更。正答位置は全3問で①・②・①となる。content.js と docs/content-ledger.json の T78 は一致。docs/curriculum-ledger.csv の ID と分類は変わらない。
+- 初回画面の指のマークは1文目を指す。最初の問いの根拠がそのまま1文目になるのを避けるため、Q1（2文目）と Q2（1文目）は入れ替えていない。初回画面に変更はなく、390×844 の通常・大きい文字の画像は従来の記録を使用。
+- 公開判定シート第2章に問3修正時の比較を追加。第5章に「ふねを おりました」を「降りました」と読む可能性を追加。本文はひらがなのまま。教材の第三者確認は未実施。
+- `node --test tests/*.test.cjs` は634件全件合格。テスト変更なし。Q3 の exact・extra・partial・missing を再確認。先頭77教材、engine.js、保存キー2つに変更なし。
+- `S13_QA_OUTPUT=../qa-q3 node scripts/browser-qa.cjs` は360・390・768・1280px、オフライン、A4で合格。S13-T78-answer.pdf の1ページ目で問3の「正答：1　ゆいが おり、けんが うかべた」、2ページ目で選択肢と理由の対応を目視確認。
+- feature/cf19 で s13-qa.yml を手動実行。[CI #102](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49988125651)（ID 49988125651、対象 bb0ea5c74a754e8db067e5a19a8d4120b9e4355d）は成功。

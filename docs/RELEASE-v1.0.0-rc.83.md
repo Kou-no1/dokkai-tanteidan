@@ -23,10 +23,12 @@ GitHub の比較結果（2026-12-17、PR #3 統合前）。
 | 本番 main（rc.54） | 14fd949e74ddfb192860bc0b34d9fece10757880 | 0 | 0 |
 | dev/s13-reading-training（rc.82） | ddf74b43e34f7c1b6f84c47b284ab54a66dfb74d | 55 | 0 |
 | feature/cf19（rc.83 実装） | d4c6d2355c7914e289ce2b173a8352256f17eb91 | 56 | 0 |
+| feature/cf19（rc.83 問3修正時の先端） | bb0ea5c74a754e8db067e5a19a8d4120b9e4355d | 58 | 0 |
 
-両比較とも共通祖先は main の先端そのもの。現時点で main は開発ブランチの祖先。判定シート追加やPR統合により件数が変わるため、公開対象は統合後に再計測する。
+問3修正時の `git rev-list --left-right --count origin/main...bb0ea5c74a754e8db067e5a19a8d4120b9e4355d` は左0・右58。結果を記録する文書コミットは集計に含めていない。
+各比較とも共通祖先は main の先端そのもの。現時点で main は開発ブランチの祖先。検証記録の追記やPR統合により件数が変わるため、公開対象は統合後に再計測する。
 
-- PR #2 修正 [#98](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49960781070)、統合後 [#99](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49966090959)、CF19 実装 [#100](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49971785469) は成功。判定シート追加後のCIは [PR #3](https://github.com/Kou-no1/dokkai-tanteidan/pull/3) の対象SHAと照合する。
+- PR #2 修正 [#98](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49960781070)、統合後 [#99](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49966090959)、CF19 実装 [#100](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49971785469) は成功。判定シート追加後の [#101](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49976122819)（e777b47）、問3修正後の [#102](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49988125651)（bb0ea5c）も成功。
 - [rc.83 QA](QA-v1.0.0-rc.83.md) で Node 634件、4幅、オフライン、A4、保存復元、旧版への切り戻し時の保護を検証。rc.54 の74教材291問・engine.js と rc.82 の先頭77教材310問は固定ハッシュで確認。実機と本番URLでの検証は未実施。
 
 ## 3. 無料アプリ公開手順（承認後のみ）
