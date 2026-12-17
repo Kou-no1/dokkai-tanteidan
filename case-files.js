@@ -557,7 +557,26 @@ const artworkPlan=[
   "avoid": "便名、時刻、運賃、経路、選択する便を示さない。"
  }
 ];
-const artworkReady={}; // No illustration files have been delivered or reviewed yet.
+const artworkReady={
+ CF01:{approved:true,path:'case-cf01.webp',width:960,height:540,bytes:151094,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF02:{approved:true,path:'case-cf02.webp',width:960,height:540,bytes:101050,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF03:{approved:true,path:'case-cf03.webp',width:960,height:540,bytes:139662,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF04:{approved:true,path:'case-cf04.webp',width:960,height:540,bytes:137522,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF05:{approved:true,path:'case-cf05.webp',width:960,height:540,bytes:151370,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF06:{approved:true,path:'case-cf06.webp',width:960,height:540,bytes:104590,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF07:{approved:true,path:'case-cf07.webp',width:960,height:540,bytes:149180,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF08:{approved:true,path:'case-cf08.webp',width:960,height:540,bytes:106828,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF09:{approved:true,path:'case-cf09.webp',width:960,height:540,bytes:149932,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF10:{approved:true,path:'case-cf10.webp',width:960,height:540,bytes:135616,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF11:{approved:true,path:'case-cf11.webp',width:960,height:540,bytes:158114,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF12:{approved:true,path:'case-cf12.webp',width:960,height:540,bytes:119352,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF13:{approved:true,path:'case-cf13.webp',width:960,height:540,bytes:130346,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF14:{approved:true,path:'case-cf14.webp',width:960,height:540,bytes:73048,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17（PR #2 再制作）',rightsChecked:true,answerLeakChecked:true},
+ CF15:{approved:true,path:'case-cf15.webp',width:960,height:540,bytes:154016,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF16:{approved:true,path:'case-cf16.webp',width:960,height:540,bytes:145914,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17（PR #2 再制作）',rightsChecked:true,answerLeakChecked:true},
+ CF17:{approved:true,path:'case-cf17.webp',width:960,height:540,bytes:135606,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF18:{approved:true,path:'case-cf18.webp',width:960,height:540,bytes:137970,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true}
+};
 function artwork(id,registered=artworkReady){const plan=artworkPlan.find(p=>p.id===id);if(!plan)return null;const row=registered&&Object.hasOwn(registered,id)?registered[id]:null,expected='case-'+id.toLowerCase()+'.webp';const ready=!!row&&row.approved===true&&row.path===expected&&row.width===960&&row.height===540&&Number.isInteger(row.bytes)&&row.bytes>0&&row.bytes<=160000&&typeof row.source==='string'&&row.source.trim().length>0&&row.rightsChecked===true&&row.answerLeakChecked===true;return {...plan,path:expected,ready};}
 // Fictional, fixed procedural guides: no answer-dependent feedback, AI, or personal data.
 const cast=[
@@ -590,7 +609,11 @@ const cast=[
  }
 ];
 // Optional, independently reviewed local portraits; never needed for learning.
-const portraitReady={};
+const portraitReady={
+ koto:{approved:true,path:'guide-koto.webp',width:480,height:480,bytes:44264,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true,designChecked:true},
+ shirube:{approved:true,path:'guide-shirube.webp',width:480,height:480,bytes:39474,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true,designChecked:true},
+ tsuzuri:{approved:true,path:'guide-tsuzuri.webp',width:480,height:480,bytes:45894,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true,designChecked:true}
+};
 function portrait(id,registered=portraitReady){
  const person=cast.find(c=>c.id===id);if(!person)return null;
  const path='guide-'+person.id+'.webp',row=registered&&Object.hasOwn(registered,id)?registered[id]:null;
