@@ -90,4 +90,4 @@
 - CF16　特定の探偵を連想させる帽子とケープを外し、CF05と同じ制服にした。机上には裏向きの用紙と目盛りのない定規だけを置いた。棒・軸・数値がなく、4ポイントの差（Q1）、80％からの表示（Q2）、上昇理由が未調査であること（Q3）のいずれも示していない。
 - 差し替え後の事件18点と肖像3点から `docs/qa-rc82/contact.jpg` を再作成した。上の画面写真は差し替え前の記録。
 - 再制作後のローカル再検査は Node 631件合格・失敗0、browser-qa 合格（4幅、オフライン、A4 PDF、画像化840ページ、グレー377ページ）。両画像とも960×540の静止WebPで容量は上表のとおり。
-- GitHub Actions（s13-qa.yml、feature/case-artwork）の手動実行番号・結果は未確認。
+- [CI #98（49960781070）](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/49960781070) は成功。対象は `b341437`（feature/case-artwork）。GitHub Actions の画面から `s13-qa.yml` を手動実行。
