@@ -127,3 +127,19 @@ test('third review: no guide toggle on any desk case (CF08 home keeps 3 controls
  const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01');for(const q of x.items)solve(b,q,true);b.click('caseNextCase');
  assert(text(b.html).includes('ほんを かえす はこの なぞ'));assert.deepEqual(acts(b.html).filter(a=>!/^(caseClue|caseNext|caseRead|stopSpeech)\b/.test(a)),['moreHome']);
 });
+
+test('rc.83: first three desk reports use CF01 → CF08 → CF19 and skip solved CF19',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;
+ for(const id of ['CF01','CF08','CF19']){
+  const {c,items}=D.resolve(P,id);
+  assert(text(b.html).includes(c.title));
+  for(const q of items){
+   for(const sid of q.evidence[0])b.click('caseClue:'+sid);
+   b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');
+   assert(b.html.includes('data-verdict="exact"'));b.click('caseAdvance');
+  }
+  assert(b.html.includes('cf-report'));
+  if(id!=='CF19')b.click('caseNextCase');
+ }
+ assert.notEqual(D.nextCase(P,'CF08',['CF01','CF08','CF19'],true),'CF19');
+});
