@@ -571,9 +571,9 @@ const artworkReady={
  CF11:{approved:true,path:'case-cf11.webp',width:960,height:540,bytes:158114,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
  CF12:{approved:true,path:'case-cf12.webp',width:960,height:540,bytes:119352,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
  CF13:{approved:true,path:'case-cf13.webp',width:960,height:540,bytes:130346,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
- CF14:{approved:true,path:'case-cf14.webp',width:960,height:540,bytes:112370,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF14:{approved:true,path:'case-cf14.webp',width:960,height:540,bytes:73048,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17（PR #2 再制作）',rightsChecked:true,answerLeakChecked:true},
  CF15:{approved:true,path:'case-cf15.webp',width:960,height:540,bytes:154016,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
- CF16:{approved:true,path:'case-cf16.webp',width:960,height:540,bytes:133152,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
+ CF16:{approved:true,path:'case-cf16.webp',width:960,height:540,bytes:145914,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17（PR #2 再制作）',rightsChecked:true,answerLeakChecked:true},
  CF17:{approved:true,path:'case-cf17.webp',width:960,height:540,bytes:135606,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true},
  CF18:{approved:true,path:'case-cf18.webp',width:960,height:540,bytes:137970,source:'OpenAI ChatGPT Images (image_gen / モデル・内部版非開示) 2026-12-17',rightsChecked:true,answerLeakChecked:true}
 };
