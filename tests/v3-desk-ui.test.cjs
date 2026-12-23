@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),path=require('node:path');
 const src=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
 // Boot the real app.js with the full script order from index.html in a minimal DOM stub.
-function boot(saved){const g={};const order=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(n=>n!=='app.js');
+function boot(saved,Clock=Date){const g={};const order=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(n=>n!=='app.js');
  const keep=['DokkaiCaseFiles','DokkaiEvidenceBoard','DokkaiDiscovery','DokkaiNotebook','DokkaiLessonGuide','DokkaiFinalCase','ExamTrial','DokkaiHero','DokkaiHeroMedia','LogicLab'];
  for(const n of order){try{new Function('globalThis','module',src(n))(g,undefined);}catch(e){if(!/scene-rain/.test(n))throw Error(n+': '+e.message);}}
  for(const k of Object.keys(g))globalThis[k]=g[k];
@@ -10,11 +10,24 @@ function boot(saved){const g={};const order=[...src('index.html').matchAll(/<scr
  const els={};const body={classes:new Set(),classList:{toggle(c,on){on?body.classes.add(c):body.classes.delete(c)}}};
  const document={querySelector(s){return s==='#main'?main:(els[s]??={textContent:'',addEventListener(k,fn){this['on'+k]=fn}})},documentElement:{classList:{toggle(){}}},body};
  const window={scrollTo(){},addEventListener(){},print(){}};const localStorage={getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v}};
- new Function('PASSAGES','Engine','Curriculum','ReadingAid','ChoiceLab','LongRead','Aptitude','InfoLab','PrintStudio','document','window','localStorage','navigator','location',src('app.js'))(g.PASSAGES,g.Engine,g.Curriculum,g.ReadingAid,g.ChoiceLab,g.LongRead,g.Aptitude,g.InfoLab,g.PrintStudio,document,window,localStorage,{},{protocol:'file:'});
+ new Function('PASSAGES','Engine','Curriculum','ReadingAid','ChoiceLab','LongRead','Aptitude','InfoLab','PrintStudio','document','window','localStorage','navigator','location','Date',src('app.js'))(g.PASSAGES,g.Engine,g.Curriculum,g.ReadingAid,g.ChoiceLab,g.LongRead,g.Aptitude,g.InfoLab,g.PrintStudio,document,window,localStorage,{},{protocol:'file:'},Clock);
  return {g,storage,body,els,get html(){return html},click(a){events.click({target:{closest:()=>({dataset:{act:a},disabled:false})}})}};}
 const acts=h=>[...h.matchAll(/data-act="([^"]+)"/g)].map(m=>m[1]);
 const text=h=>h.replace(/<rt>[^<]*<\/rt>|<rp>[^<]*<\/rp>/g,'').replace(/<[^>]+>/g,'');
 const KEY='manabitane.s13.dokkai.preview.v1';
+
+function assertNeutral(html,count,label){
+ const pairs=[...html.matchAll(/<button [^>]*data-act="caseClue:[^"]+" class="([^"]*)"[^>]*><span class="([^"]*)"/g)]
+  .map(([,button,number])=>[button,number]);
+ assert(count>=2,label);
+ assert.equal(pairs.length,count,label+' all sentences');
+ for(const pair of pairs){
+  assert.match(pair[0],/^segment eb-seg\b/,label);
+  assert.match(pair[1],/\bnum\b/,label);
+  assert.deepEqual(pair,pairs[0],label+' unequal button or number classes');
+ }
+ assert.doesNotMatch(html,/eb-hint|☝/,label);
+}
 
 test('fresh start: 0 taps to CF01 investigation; no grade picker, menus, hero, numbers or notices on the first screen',()=>{
  const b=boot(),h=b.html,t=text(h);
@@ -24,6 +37,7 @@ test('fresh start: 0 taps to CF01 investigation; no grade picker, menus, hero, n
  assert(!/学習記録|保存|教員レビュー/.test(t.replace(/本編教材：[^）]*）/,'')));assert(b.body.classes.has('eb-desk'));assert.equal(b.els['#home'].disabled,true,'logo not pressable on the top screen');
  // Only play actions and reading aids, plus one link out; header adds 先生・保護者へ and 文字・設定.
  const other=acts(h).filter(a=>!/^(caseClue|caseNext|caseRead|stopSpeech)\b/.test(a));assert.deepEqual(other,['moreHome']);
+ assertNeutral(h,4,'first CF01');
  assert.equal((h.match(/class="num eb-cue"/g)||[]).length,4);assert(t.includes('文を なぞって、てがかりを さがそう'));assert(h.includes('eb-teacher-only'));
  assert.equal(b.storage[KEY],undefined,'opening does not write storage');
 });
@@ -151,7 +165,33 @@ test('all cases have neutral sentence numbers before selection',()=>{
  for(const {id} of cases){
   const page=boot();page.click('moreHome');page.click('caseHome');page.click('caseOpen:'+id);
   assert(text(page.html).includes('CASE '+id.slice(2)),id);
-  const styles=[...page.html.matchAll(/class="(segment eb-seg[^"]*)"[^>]*><span class="([^"]+)"/g)].map(m=>m[1]+' '+m[2]);
-  assert(styles.length>=2,id);assert.equal(new Set(styles).size,1,id);assert(!/eb-hint|☝/.test(page.html));
+  const D=b.g.DokkaiCaseFiles,{p}=D.resolve(b.g.PASSAGES,id),groups=D.sourceGroups(p);
+  const sentences=groups.length?groups.filter(g=>g.kind==='text').flatMap(g=>g.segments):p.segments;
+  assertNeutral(page.html,sentences.length,'catalog '+id);
  }
+});
+
+test('daily desk has neutral buttons and numbers for every non-source case',()=>{
+ const {DokkaiCaseFiles:D,PASSAGES:P}=boot().g;
+ const seen=new Set();
+ for(const [grade,band] of [[1,'novice'],[3,'regular'],[6,'master']]){
+  const expected=D.catalog(P,band).filter(x=>!x.p.sources).map(x=>x.c.id);
+  const visited=new Set();
+  const raw=JSON.stringify({version:1,grade,unit:null,settings:{large:false,contrast:false,ruby:true,slowSpeech:false},attempts:[],resume:null});
+  for(let day=1;day<=expected.length;day++){
+   // Inject a local noon into app.js only. Leave the global clock untouched.
+   const now=new Date(2027,0,day,12).getTime();
+   class DeskDate extends Date {constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
+   const page=boot({[KEY]:raw},DeskDate);
+   assert(page.body.classes.has('eb-desk'));
+   const id=text(page.html).match(/(?:今日の事件|きょうの 事件)\s*｜\s*CASE (\d+)/)?.[1];
+   assert(id,band+' day '+day);
+   const key='CF'+id;
+   assert(!seen.has(key),'duplicate '+key);
+   assertNeutral(page.html,D.resolve(P,key).p.segments.length,'desk '+key);
+   visited.add(key);seen.add(key);
+  }
+  assert.deepEqual(visited,new Set(expected),band);
+ }
+ assert.deepEqual(seen,new Set(D.cases.filter(c=>!D.resolve(P,c.id).p.sources).map(c=>c.id)));
 });
