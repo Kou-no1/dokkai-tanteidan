@@ -35,10 +35,8 @@ body.eb-desk main:focus{outline:none}
 .eb-seg.is-glow{border:2px solid #e0a300;box-shadow:0 0 0 4px #ffe48a;animation:eb-glow 1.3s ease-in-out infinite alternate;opacity:1}
 @keyframes eb-glow{from{box-shadow:0 0 0 2px #ffe48a}to{box-shadow:0 0 0 7px #ffe48a99}}
 .eb-seg.is-linked{border-color:var(--teal)}
-.eb-seg.eb-hint{box-shadow:0 0 0 3px var(--accent);animation:eb-pulse 1.6s ease-in-out infinite}
-.eb-seg.eb-hint::after{content:'☝';position:absolute;left:14%;bottom:-.55rem;font-size:1.55rem;line-height:1;pointer-events:none;animation:eb-hand 1.8s ease-in-out infinite;filter:drop-shadow(0 1px 0 #fff)}
-@keyframes eb-hand{0%{transform:translateX(0);opacity:0}15%{opacity:1}75%{transform:translateX(min(220px,55vw));opacity:1}100%{transform:translateX(min(220px,55vw));opacity:0}}
-@keyframes eb-pulse{50%{box-shadow:0 0 0 6px #f4cd6866}}
+.eb-seg .num.eb-cue{animation:eb-cue 1s ease-in-out 1}
+@keyframes eb-cue{50%{box-shadow:0 0 0 3px var(--accent)}}
 .eb-board{position:relative;margin:.45rem 0 .35rem;padding:.45rem .5rem .5rem;border:2px dashed #c9b98e;border-radius:14px;background:#fbf6e6}
 .eb-board[data-phase=result]{border-style:solid}
 .eb-board[data-phase=result] .eb-cards:not(.eb-cards-dropped){margin-bottom:1.2rem}
@@ -98,7 +96,7 @@ header .brand:disabled{opacity:1;cursor:default}header .brand:disabled:hover{box
 .contrast .eb-thread{stroke:#000;filter:none}
 .contrast .eb-seg.is-glow{border:3px solid #000;box-shadow:none;animation:none;outline:3px dashed #000;outline-offset:2px}
 .large .eb-card{font-size:.9rem}
-@media (prefers-reduced-motion:reduce){.eb-seg.is-new[aria-pressed=true] .segtext,.eb-seg.is-glow,.eb-seg.eb-hint,.eb-thread,.eb-target.is-float .eb-target-a{animation:none}.eb-seg.eb-hint::after{animation:none;left:auto;right:.6rem;bottom:.1rem}.eb-card{transition:none}.eb-dots li.is-now{transform:none}}
+@media (prefers-reduced-motion:reduce){.eb-seg.is-new[aria-pressed=true] .segtext,.eb-seg.is-glow,.eb-seg .num.eb-cue,.eb-thread,.eb-target.is-float .eb-target-a{animation:none}.eb-seg .num.eb-cue{box-shadow:0 0 0 3px var(--accent)}.eb-card{transition:none}.eb-dots li.is-now{transform:none}}
 @media print{.eb-teacher-only{display:block}.eb-aids,.eb-desk-top,.eb-threads{display:none!important}}
 /* rc.81 review fixes: dock, table rows, notes after the text */
 .eb-play[data-phase=evidence] .eb-dock{position:sticky;bottom:0;z-index:5;margin:0 -.8rem -.7rem;padding:.3rem .8rem .6rem;background:linear-gradient(#fffdf600,var(--paper) .6rem);border-radius:0 0 16px 16px}

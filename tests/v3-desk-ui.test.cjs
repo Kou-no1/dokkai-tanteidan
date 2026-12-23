@@ -24,7 +24,7 @@ test('fresh start: 0 taps to CF01 investigation; no grade picker, menus, hero, n
  assert(!/学習記録|保存|教員レビュー/.test(t.replace(/本編教材：[^）]*）/,'')));assert(b.body.classes.has('eb-desk'));assert.equal(b.els['#home'].disabled,true,'logo not pressable on the top screen');
  // Only play actions and reading aids, plus one link out; header adds 先生・保護者へ and 文字・設定.
  const other=acts(h).filter(a=>!/^(caseClue|caseNext|caseRead|stopSpeech)\b/.test(a));assert.deepEqual(other,['moreHome']);
- assert(h.includes('eb-hint'));assert(t.includes('文を なぞって、てがかりを さがそう'));assert(h.includes('eb-teacher-only'));
+ assert.equal((h.match(/class="num eb-cue"/g)||[]).length,4);assert(t.includes('文を なぞって、てがかりを さがそう'));assert(h.includes('eb-teacher-only'));
  assert.equal(b.storage[KEY],undefined,'opening does not write storage');
 });
 
@@ -142,4 +142,16 @@ test('rc.83: first three desk reports use CF01 → CF08 → CF19 and skip solved
   if(id!=='CF19')b.click('caseNextCase');
  }
  assert.notEqual(D.nextCase(P,'CF08',['CF01','CF08','CF19'],true),'CF19');
+});
+
+test('all cases have neutral sentence numbers before selection',()=>{
+ const b=boot();b.click('caseClue:s1');b.click('caseClue:s1');assert(!b.html.includes('eb-cue'));
+ const cases=b.g.DokkaiCaseFiles.cases;
+ assert.equal(cases.length,19);
+ for(const {id} of cases){
+  const page=boot();page.click('moreHome');page.click('caseHome');page.click('caseOpen:'+id);
+  assert(text(page.html).includes('CASE '+id.slice(2)),id);
+  const styles=[...page.html.matchAll(/class="(segment eb-seg[^"]*)"[^>]*><span class="([^"]+)"/g)].map(m=>m[1]+' '+m[2]);
+  assert(styles.length>=2,id);assert.equal(new Set(styles).size,1,id);assert(!/eb-hint|☝/.test(page.html));
+ }
 });
