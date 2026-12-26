@@ -204,15 +204,18 @@ function assertRetryDOM(b,step){
 }
 test('rc85: all 57 incident questions hide model markup in both retry stages',()=>{
  const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;let count=0;
+ const suppressed=new Set(['S13-T02-Q3', 'S13-T01-Q2', 'S13-T01-Q3', 'S13-T03-Q1', 'S13-T03-Q3', 'S13-T47-Q1', 'S13-T47-Q2', 'S13-T52-Q2', 'S13-T52-Q3', 'S13-T11-Q1', 'S13-T02-Q2', 'S13-T04-Q1', 'S13-T50-Q2', 'S13-T50-Q3', 'S13-T51-Q3', 'S13-T15-Q3', 'S13-T12-Q3', 'S13-T67-Q1', 'S13-T67-Q2', 'S13-T67-Q3', 'S13-T38-Q1', 'S13-T78-Q2', 'S13-T78-Q3']),seenSuppressed=new Set(),seenShown=new Set();
  for(const c of D.cases){b.click('teacherHome');b.click('caseTeacher');b.click('caseLevel:all');b.click('caseOpen:'+c.id);
   const x=D.resolve(P,c.id);for(const q of x.items){
    const own=q.evidence[0],extra=x.p.segments.find(s=>!own.includes(s.id)),wrong=(q.correct+1)%q.options.length;
    for(const id of own)b.click('caseClue:'+id);if(extra)b.click('caseClue:'+extra.id);b.click('caseNext');b.click('caseAnswer:'+wrong);b.click('caseCheck');assertRetryDOM(b,1);
    if(acts(b.html).includes('caseNext'))b.click('caseNext');b.click('caseAnswer:'+((wrong+1)%q.options.length===q.correct?(wrong+2)%q.options.length:(wrong+1)%q.options.length));b.click('caseCheck');assertRetryDOM(b,2);
+   if(suppressed.has(q.id)){assert(!b.html.includes('eb-recheck-hint'),q.id+' suppressed');seenSuppressed.add(q.id);}
+   else {assert(b.html.includes('eb-recheck-hint'),q.id+' shown');seenShown.add(q.id);}
    b.click('caseModel');assert(b.html.includes('eb-target-a'));b.click('caseAdvance');count++;
   }
  }
- assert.equal(count,57);
+ assert.equal(count,57);assert.deepEqual(seenSuppressed,suppressed);assert.equal(seenShown.size,34);
 });
 test('rc85: desk extra can be deselected and self-corrected without rewriting original report',()=>{
  const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01'),q=x.items[0];b.click('caseClue:s1');b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');assertRetryDOM(b,1);
@@ -220,4 +223,14 @@ test('rc85: desk extra can be deselected and self-corrected without rewriting or
  b.click('caseCheck');assertRetryDOM(b,1);b.click('caseClue:s2');b.click('caseCheck');assert(b.html.includes('自分で直せた'));assert(!b.html.includes('is-glow'));assert(!b.html.includes('eb-retrace'));b.click('caseAdvance');for(const q of x.items.slice(1))solve(b,q);
  assert(b.html.includes('自分で直せた'));assert(text(b.html).includes('根拠：必要な根拠あり・追加あり'));assert(text(b.html).includes('2 / 3'));
  b.click('caseReview:'+q.id);b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');assertRetryDOM(b,1);b.click('caseClue:s2');b.click('caseClue:s1');b.click('caseCheck');assert(b.html.includes('自分で直せた'));b.click('caseAdvance');assert(b.html.includes('cf-review-latest'));assert(text(b.html).includes('根拠：必要な根拠あり・追加あり'));
+});
+
+test('rc85: latest single-question review distinguishes the first submission and self-correction',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01'),q=x.items[0];
+ b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');b.click('caseModel');b.click('caseAdvance');for(const item of x.items.slice(1))solve(b,item);
+ const latest=()=>{const m=b.html.match(/<p class="cf-review-latest">([\s\S]*?)<\/p>/);assert(m);assert(m[1].includes('解き直しの最初の結果'));return text(m[1]);};
+ const wrong=()=>{b.click('caseReview:'+q.id);b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');assertRetryDOM(b,1);};
+ wrong();b.click('caseClue:s2');b.click('caseClue:s1');b.click('caseCheck');b.click('caseAdvance');assert(latest().includes('自分で直せた'));assert(latest().includes('根拠を見直そう'));
+ wrong();b.click('caseModel');b.click('caseAdvance');assert(!latest().includes('自分で直せた'));
+ b.click('caseReview:'+q.id);solve(b,q);assert(!latest().includes('自分で直せた'));
 });

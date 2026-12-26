@@ -53,7 +53,7 @@ function submit(s,E){if(!rechecking(s)){const next=check(s,E);if(next===s)return
  if(!retryReady(s))return s;const row=retryRow(s,E);if(row.correct&&row.evidence==='exact')return retryFinish(s,row,true);return s.recheck.step===1?retryStart(s,row,2):retryFinish(s,row,false);}
 function showModel(s,E){return rechecking(s)?retryFinish(s,retryRow(s,E),false):s;}
 // Reviewed against the unchanged question/evidence sets. These hints identify a location, passage part or give an answer operand.
-const directHints=new Set(['S13-T01-Q2','S13-T01-Q3','S13-T03-Q1','S13-T03-Q3','S13-T47-Q1','S13-T47-Q2','S13-T52-Q2','S13-T52-Q3','S13-T11-Q1','S13-T02-Q2','S13-T04-Q1','S13-T50-Q2','S13-T50-Q3','S13-T51-Q3','S13-T15-Q3','S13-T12-Q3','S13-T67-Q1','S13-T67-Q2','S13-T67-Q3','S13-T38-Q1','S13-T78-Q2','S13-T78-Q3']);
+const directHints=new Set(['S13-T01-Q2','S13-T01-Q3','S13-T03-Q1','S13-T03-Q3','S13-T47-Q1','S13-T47-Q2','S13-T52-Q2','S13-T52-Q3','S13-T11-Q1','S13-T02-Q2','S13-T02-Q3','S13-T04-Q1','S13-T50-Q2','S13-T50-Q3','S13-T51-Q3','S13-T15-Q3','S13-T12-Q3','S13-T67-Q1','S13-T67-Q2','S13-T67-Q3','S13-T38-Q1','S13-T78-Q2','S13-T78-Q3']);
 function retryHint(s){if(!rechecking(s))return null;const low=s.p.grade<=2,r=s.recheck,ev=s.phase==='evidence',kind=ev?r.last.evidence:'answer';
  const action=r.step===1?(ev?(low?'てがかりを 見直そう':'手がかりを見直そう'):(low?'こたえを 見直そう':'答えを見直そう')):({extra:low?'その 文が なくても こたえられる？':'その文がなくても答えられる？',partial:low?'ほかにも 手がかりが ありそう':'ほかにも手がかりがありそう',missing:low?'といの ことばを 本文で さがそう':'問いの言葉を本文で探そう',answer:low?'手がかりの 文を もう一度 よもう':'手がかりの文をもう一度読もう'})[kind];
  const q=s.items[s.index];return {action,hint:r.step===2&&!directHints.has(q.id)?q.hint:''};}

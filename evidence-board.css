@@ -143,16 +143,13 @@ main button,header button{min-height:48px}
 /* rc.85: no answer board during investigation. Keep the full-size hint readable. */
 .eb-recheck-dock{background:var(--paper);border-top:1px solid var(--line);padding:.3rem .4rem .45rem;border-radius:10px;margin:.25rem 0 0;box-shadow:0 -4px 14px #1b2b3a14}
 .eb-play[data-phase=evidence] .eb-recheck-dock{position:sticky;bottom:0;z-index:5}
-.eb-recheck-dock p{font-size:.8rem;line-height:1.5;margin:0 0 .2rem}
+.eb-recheck-dock p{font-size:.8rem;line-height:1.5;margin:0 0 .1rem}
 .eb-recheck-action{font-weight:800}
-.eb-recheck-hint{background:var(--navy);color:#fff;padding:.2rem .4rem;border-radius:7px}
+.eb-recheck-hint{background:var(--navy);color:#fff;padding:0 .4rem;border-radius:7px}
 .eb-recheck-hint rt{color:#fff}
 .eb-recheck-buttons{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
 .eb-recheck-buttons button{margin:0;min-width:0;min-height:48px;font-size:.8rem;padding:.4rem .25rem}
 .contrast .eb-recheck-dock{background:#fff}
 .eb-self-corrected{font-weight:800}
-.eb-play[data-phase=evidence] .eb-dock.eb-recheck-dock{padding:.3rem .4rem .45rem;margin:.25rem 0 0;background:var(--paper);border-radius:10px}
+.eb-play[data-phase=evidence] .eb-dock.eb-recheck-dock{padding:.1rem .4rem .2rem;margin:.25rem 0 0;background:var(--paper);border-radius:10px}
 .contrast .eb-play[data-phase=evidence] .eb-dock.eb-recheck-dock{background:#fff}
-.eb-play[data-phase=evidence] .eb-dock.eb-recheck-dock{padding:.1rem .4rem .2rem}
-.eb-recheck-dock p{margin:0 0 .1rem}
-.eb-recheck-hint{padding:0 .4rem}
