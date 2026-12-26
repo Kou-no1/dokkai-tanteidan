@@ -124,4 +124,17 @@ CF01・CF04 × 今日の事件（CF04は4年の日付固定）・事件一覧 ×
 | スクロール・フォーカス先を先頭選択肢へ戻す | 実ブラウザ検査失敗（desk CF01 normal answer step 1 focus） |
 | CSSの整理前に戻す | 意図的に表示が同一のため失敗を求めず、上記24状態の同値検査で確認 |
 
-変異はコミットしていない。Node 641/641 成功。engine.js・content.js・教材台帳・保存キー・初回resultsの処理は変更なし。全 browser-qa と手動CI の結果は完了後追記する。実機・児童試用・紙印刷は未実施。マージ・公開は未承認。
+変異はコミットしていない。Node 641/641 成功。engine.js・content.js・教材台帳・保存キー・初回resultsの処理は変更なし。再実行した57問×2段階の独立 browser-qa（recheckQA）は114計測合格。最大ドック高140px・ヒント最大2行・ボタン最小48px。全 browser-qa と手動CI の結果は下記。実機・児童試用・紙印刷は未実施。マージ・公開は未承認。
+
+
+### 全体ブラウザ検査の環境差
+
+- ローカル Chromium 149.0.7827.0 / Playwright のオフライン動画確認（browser-qa.cjs:648）で停止：期待値 video src=null、実測 dokkai-hero-web.mp4。Node、4幅の受験実戦画面、再調査の独立検査は合格しているが、この実行を全体合格とはしない。
+- 同じオフライン操作を変更前19f615a相当の別コピーと修正後の両方で3回ずつ実施。Chromium149で全6回 navigator.onLine=true、video src=dokkai-hero-web.mp4。変更前から再現したため、今回の修正による回帰とは確認されない。既存検査は変更しない。
+- 別ブラウザ Chromium 158.0.8127.0 では3回とも navigator.onLine=false、video src=null。サービスワーカーのrc.85キャッシュとオフライン再読み込み自体も独立検査で成功。別ブラウザで全体 browser-qa も再実行したが、後述のCI全体合格を確認した時点で重複実行を中止したため、ローカル全体の成功とは数えない。
+
+
+### 最終の手動CI
+
+- [s13-qa.yml #108（ID 51952518177）](https://github.com/Kou-no1/dokkai-tanteidan/actions/runs/51952518177)：feature/m01-recheck、対象 cfe5ee813496847de9123db756cab40e18217608、2026-12-26 成功。全ジョブ・全ステップ成功（成果物アップロードも成功）。
+- CIログを確認：Node 641/641、browser-qa 全体（360/390/768/1280、offline=true、noScroll390=true、全114再調査計測・ヒント最大2行、新規32状態 allVisible=true / keyboard=true、A4 333文書・カラー844ページ・グレー377ページ、pageErrors=[]）合格。ローカルChromium149の環境差は上記のとおりで、CIでは既存のオフライン動画検査を含む全体が通った。検査は弱めていない。記録用の後続コミットは文書のみ。
