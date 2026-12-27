@@ -1,0 +1,1410 @@
+[
+  {
+    "entry": "desk",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": false,
+    "both": false,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 458.015625,
+        "bottom": 529.265625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 535.65625,
+        "bottom": 590.046875,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 458.015625,
+        "bottom": 529.265625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 535.65625,
+        "bottom": 590.046875,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": false,
+    "both": false,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 438.015625,
+        "bottom": 509.265625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 515.65625,
+        "bottom": 568.046875,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 438.015625,
+        "bottom": 509.265625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 515.65625,
+        "bottom": 568.046875,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": false,
+    "both": true,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 458.40625,
+        "bottom": 529.65625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 536.046875,
+        "bottom": 590.4375,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 458.40625,
+        "bottom": 529.65625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 536.046875,
+        "bottom": 590.4375,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": false,
+    "both": true,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 437.40625,
+        "bottom": 508.65625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 515.046875,
+        "bottom": 567.4375,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 437.40625,
+        "bottom": 508.65625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 515.046875,
+        "bottom": 567.4375,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": true,
+    "both": false,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 377.09375,
+        "bottom": 466.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 474.1875,
+        "bottom": 541.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 377.09375,
+        "bottom": 466.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 474.1875,
+        "bottom": 541.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": true,
+    "both": false,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 351.09375,
+        "bottom": 440.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 448.1875,
+        "bottom": 513.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 351.09375,
+        "bottom": 440.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 448.1875,
+        "bottom": 513.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": true,
+    "both": true,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 377.09375,
+        "bottom": 466.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 474.1875,
+        "bottom": 541.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 377.09375,
+        "bottom": 466.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 474.1875,
+        "bottom": 541.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": true,
+    "both": true,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 351.09375,
+        "bottom": 440.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 448.1875,
+        "bottom": 513.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 351.09375,
+        "bottom": 440.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 448.1875,
+        "bottom": 513.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": false,
+    "both": false,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 438.328125,
+        "bottom": 509.578125,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 515.96875,
+        "bottom": 594.75,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 438.328125,
+        "bottom": 509.578125,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 515.96875,
+        "bottom": 594.75,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": false,
+    "both": false,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 417.328125,
+        "bottom": 488.578125,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 494.96875,
+        "bottom": 573.75,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 417.328125,
+        "bottom": 488.578125,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 494.96875,
+        "bottom": 573.75,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": false,
+    "both": true,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 437.71875,
+        "bottom": 508.96875,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 515.359375,
+        "bottom": 594.140625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 437.71875,
+        "bottom": 508.96875,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 515.359375,
+        "bottom": 594.140625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": false,
+    "both": true,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 417.71875,
+        "bottom": 488.96875,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 495.359375,
+        "bottom": 574.140625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 417.71875,
+        "bottom": 488.96875,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "first": {
+        "top": 495.359375,
+        "bottom": 574.140625,
+        "left": 27.390625,
+        "right": 362.609375
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": true,
+    "both": false,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 285.09375,
+        "bottom": 374.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 382.1875,
+        "bottom": 480.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 285.09375,
+        "bottom": 374.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 382.1875,
+        "bottom": 480.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": true,
+    "both": false,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 235.09375,
+        "bottom": 324.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 332.1875,
+        "bottom": 430.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 235.09375,
+        "bottom": 324.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 332.1875,
+        "bottom": 430.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": true,
+    "both": true,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 285.09375,
+        "bottom": 374.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 382.1875,
+        "bottom": 480.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 285.09375,
+        "bottom": 374.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 382.1875,
+        "bottom": 480.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "desk",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": true,
+    "both": true,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 235.09375,
+        "bottom": 324.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 332.1875,
+        "bottom": 430.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 235.09375,
+        "bottom": 324.1875,
+        "left": 34,
+        "right": 356
+      },
+      "first": {
+        "top": 332.1875,
+        "bottom": 430.1875,
+        "left": 34,
+        "right": 356
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": false,
+    "both": false,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 261.390625,
+        "bottom": 332.640625,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 339.03125,
+        "bottom": 393.421875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 261.390625,
+        "bottom": 332.640625,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 339.03125,
+        "bottom": 393.421875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": false,
+    "both": false,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 240.390625,
+        "bottom": 311.640625,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 318.03125,
+        "bottom": 370.421875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 240.390625,
+        "bottom": 311.640625,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 318.03125,
+        "bottom": 370.421875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": false,
+    "both": true,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 261.78125,
+        "bottom": 333.03125,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 339.421875,
+        "bottom": 393.8125,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 261.78125,
+        "bottom": 333.03125,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 339.421875,
+        "bottom": 393.8125,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": false,
+    "both": true,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 240.78125,
+        "bottom": 312.03125,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 318.421875,
+        "bottom": 370.8125,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 240.78125,
+        "bottom": 312.03125,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 318.421875,
+        "bottom": 370.8125,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": true,
+    "both": false,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 104.046875,
+        "bottom": 193.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 201.140625,
+        "bottom": 268.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 104.046875,
+        "bottom": 193.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 201.140625,
+        "bottom": 268.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": true,
+    "both": false,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 78.046875,
+        "bottom": 167.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 175.140625,
+        "bottom": 240.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 78.046875,
+        "bottom": 167.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 175.140625,
+        "bottom": 240.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": true,
+    "both": true,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 104.046875,
+        "bottom": 193.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 201.140625,
+        "bottom": 268.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 104.046875,
+        "bottom": 193.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 201.140625,
+        "bottom": 268.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF01",
+    "qid": "S13-T01-Q1",
+    "large": true,
+    "both": true,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 78.046875,
+        "bottom": 167.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 175.140625,
+        "bottom": 240.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 78.046875,
+        "bottom": 167.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 175.140625,
+        "bottom": 240.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": false,
+    "both": false,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 241.296875,
+        "bottom": 312.546875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 318.9375,
+        "bottom": 397.71875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 241.296875,
+        "bottom": 312.546875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 318.9375,
+        "bottom": 397.71875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": false,
+    "both": false,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 220.296875,
+        "bottom": 291.546875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 297.9375,
+        "bottom": 376.71875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 220.296875,
+        "bottom": 291.546875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 297.9375,
+        "bottom": 376.71875,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": false,
+    "both": true,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 240.6875,
+        "bottom": 311.9375,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 318.328125,
+        "bottom": 397.109375,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 240.6875,
+        "bottom": 311.9375,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 318.328125,
+        "bottom": 397.109375,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": false,
+    "both": true,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 219.6875,
+        "bottom": 290.9375,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 297.328125,
+        "bottom": 376.109375,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 219.6875,
+        "bottom": 290.9375,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "first": {
+        "top": 297.328125,
+        "bottom": 376.109375,
+        "left": 24.1875,
+        "right": 365.8125
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": true,
+    "both": false,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 12.046875,
+        "bottom": 101.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 109.140625,
+        "bottom": 207.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 12.046875,
+        "bottom": 101.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 109.140625,
+        "bottom": 207.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": true,
+    "both": false,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 0.046875,
+        "bottom": 89.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 97.140625,
+        "bottom": 195.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 0.046875,
+        "bottom": 89.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 97.140625,
+        "bottom": 195.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": true,
+    "both": true,
+    "step": 1,
+    "before": {
+      "question": {
+        "top": 12.046875,
+        "bottom": 101.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 109.140625,
+        "bottom": 207.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 12.046875,
+        "bottom": 101.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 109.140625,
+        "bottom": 207.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  },
+  {
+    "entry": "catalog",
+    "id": "CF04",
+    "qid": "S13-T52-Q1",
+    "large": true,
+    "both": true,
+    "step": 2,
+    "before": {
+      "question": {
+        "top": 0.046875,
+        "bottom": 89.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 97.140625,
+        "bottom": 195.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    },
+    "after": {
+      "question": {
+        "top": 0.046875,
+        "bottom": 89.140625,
+        "left": 30,
+        "right": 360
+      },
+      "first": {
+        "top": 97.140625,
+        "bottom": 195.140625,
+        "left": 30,
+        "right": 360
+      },
+      "questionVisible": true,
+      "firstVisible": true,
+      "height": 844,
+      "width": 390
+    }
+  }
+]

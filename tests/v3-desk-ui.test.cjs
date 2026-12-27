@@ -47,7 +47,7 @@ test('trace / untrace makes a card on the board; answer and correct evidence sta
  b.click('caseClue:s2');assert(!b.html.includes('data-card="s2"'));b.click('caseClue:s2');
  b.click('caseNext');assert(b.html.includes('data-act="caseAnswer:0"'));const before=b.html;
  assert(!before.includes('eb-target-a'));assert(!before.includes('is-glow'));assert(!before.includes('data-verdict'));assert(!before.includes('cf-result'));
- b.click('caseAnswer:0');assert(!b.html.includes('eb-target-a'));b.click('caseCheck');
+ b.click('caseAnswer:0');assert(!b.html.includes('eb-target-a'));b.click('caseCheck');if(acts(b.html).includes('caseModel'))b.click('caseModel');
  const h=b.html;assert(h.includes('data-verdict="missing"'));assert(/caseClue:s1"[^>]*class="segment eb-seg is-glow|class="segment eb-seg is-glow[^"]*"[^>]*data-act="caseClue:s1"/.test(h)||h.includes('is-glow'));assert(text(h).includes('光る文をなぞろう')||text(h).includes('ひかる 文を なぞろう'));assert(h.includes('eb-target-a'));
  // retrace the glowing sentence: practice only, the board completes
  assert(text(h).includes('えらんだ'),'chosen answer visible');assert(h.includes('eb-target-picked'));
@@ -56,7 +56,7 @@ test('trace / untrace makes a card on the board; answer and correct evidence sta
 
 test('exact result: threads, answer floats, 「わかった！」 1–2 sentences and the 根拠 naming only on case 1 question 1',()=>{
  const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01');
- for(let i=0;i<3;i++){const q=x.items[i];for(const id of q.evidence[0])b.click('caseClue:'+id);b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');const h=b.html,t=text(h);
+ for(let i=0;i<3;i++){const q=x.items[i];for(const id of q.evidence[0])b.click('caseClue:'+id);b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');if(acts(b.html).includes('caseModel'))b.click('caseModel');const h=b.html,t=text(h);
   assert(h.includes('data-verdict="exact"'));assert(h.includes('is-float'));assert(t.includes('つながった！'));assert(t.includes('わかった！'));assert(h.includes('data-discovery-evidence="exact"'));
   assert.equal(t.includes('答えの もとに なる 文が『根拠』。')||t.includes('答えの もとに なる 文が『根拠』'),i===0,'naming once');assert(!/\d+\s*点|順位/.test(t));
   b.click('caseAdvance');}
@@ -85,10 +85,10 @@ test('teacher page has grades, exam, print, study code, guides; case catalog use
  b.click('teacherHome');b.click('caseTeacher');assert(b.html.includes('data-act="caseLevel:3"'));assert(b.html.includes('cf-source-id'));b.click('caseLevel:3');assert.equal((b.html.match(/class="card cf-file"/g)||[]).length,2);
 });
 
-const solve=(b,q,ok=true)=>{for(const id of q.evidence[0])b.click('caseClue:'+id);b.click('caseNext');b.click('caseAnswer:'+(ok?q.correct:(q.correct+1)%q.options.length));b.click('caseCheck');b.click('caseAdvance');};
+const solve=(b,q,ok=true)=>{for(const id of q.evidence[0])b.click('caseClue:'+id);b.click('caseNext');b.click('caseAnswer:'+(ok?q.correct:(q.correct+1)%q.options.length));b.click('caseCheck');if(acts(b.html).includes('caseModel'))b.click('caseModel');b.click('caseAdvance');};
 test('review fixes: no retrace carry-over; logo inert while the desk (home) is on screen, active in reviews and elsewhere; desk review has a way back',()=>{
  const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;assert.equal(b.els['#home'].disabled,true);
- b.click('caseClue:s2');assert.equal(b.els['#home'].disabled,true,'still the first screen while collecting');b.click('caseNext');assert.equal(b.els['#home'].disabled,true);b.click('caseAnswer:0');b.click('caseCheck');assert.equal(b.els['#home'].disabled,true,'result on the desk is still home');
+ b.click('caseClue:s2');assert.equal(b.els['#home'].disabled,true,'still the first screen while collecting');b.click('caseNext');assert.equal(b.els['#home'].disabled,true);b.click('caseAnswer:0');b.click('caseCheck');if(acts(b.html).includes('caseModel'))b.click('caseModel');assert.equal(b.els['#home'].disabled,true,'result on the desk is still home');
  b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));
  // leaving and coming back keeps the completed practice
  b.click('moreHome');assert.equal(b.els['#home'].disabled,false,'other screens: logo goes home');b.click('home');assert(b.html.includes('data-fixed="true"'),'retrace survives a trip away');assert(text(b.html).includes('なおして つながった'));
@@ -127,9 +127,9 @@ test('review fixes: next case right after returning from the board is CF08 (dire
 test('third review: retrace belongs to each investigation (no mixing between the desk and a catalog run; kept across trips)',()=>{
  const b=boot();
  // desk CF01: s2 + wrong answer, left missing (not fixed)
- b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');assert(b.html.includes('data-fixed="false"'));
+ b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');if(acts(b.html).includes('caseModel'))b.click('caseModel');assert(b.html.includes('data-fixed="false"'));
  // catalog CF01: s4 only, then fix with s1
- b.click('moreHome');b.click('caseHome');b.click('caseOpen:CF01');b.click('caseClue:s4');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));
+ b.click('moreHome');b.click('caseHome');b.click('caseOpen:CF01');b.click('caseClue:s4');b.click('caseNext');b.click('caseAnswer:0');b.click('caseCheck');if(acts(b.html).includes('caseModel'))b.click('caseModel');b.click('caseClue:s1');assert(b.html.includes('data-fixed="true"'));
  // back home: the desk run was never fixed
  b.click('home');assert(b.html.includes('data-verdict="missing"'));assert(b.html.includes('data-fixed="false"'),'desk must not inherit the catalog retrace');assert(!text(b.html).includes('なおして つながった'));
  // fix the desk run, open another case, come back: still fixed
@@ -149,7 +149,7 @@ test('rc.83: first three desk reports use CF01 → CF08 → CF19 and skip solved
   assert(text(b.html).includes(c.title));
   for(const q of items){
    for(const sid of q.evidence[0])b.click('caseClue:'+sid);
-   b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');
+   b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');if(acts(b.html).includes('caseModel'))b.click('caseModel');
    assert(b.html.includes('data-verdict="exact"'));b.click('caseAdvance');
   }
   assert(b.html.includes('cf-report'));
@@ -194,4 +194,43 @@ test('daily desk has neutral buttons and numbers for every non-source case',()=>
   assert.deepEqual(visited,new Set(expected),band);
  }
  assert.deepEqual(seen,new Set(D.cases.filter(c=>!D.resolve(P,c.id).p.sources).map(c=>c.id)));
+});
+
+function assertRetryDOM(b,step){
+ const h=b.html;assert(h.includes('data-recheck-step="'+step+'"'));
+ assert.doesNotMatch(h,/eb-target-a|is-glow|eb-row-glow|eb-dropped|eb-thread|data-verdict=|eb-detail|cf-result|eb-card|data-example|data-discovery-evidence/);
+ assert(acts(h).includes('caseModel'));assert(!h.includes('eb-cue'));
+ if(step===1)assert(!h.includes('eb-recheck-hint'));
+}
+test('rc85: all 57 incident questions hide model markup in both retry stages',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;let count=0;
+ const suppressed=new Set(['S13-T02-Q3', 'S13-T01-Q2', 'S13-T01-Q3', 'S13-T03-Q1', 'S13-T03-Q3', 'S13-T47-Q1', 'S13-T47-Q2', 'S13-T52-Q2', 'S13-T52-Q3', 'S13-T11-Q1', 'S13-T02-Q2', 'S13-T04-Q1', 'S13-T50-Q2', 'S13-T50-Q3', 'S13-T51-Q3', 'S13-T15-Q3', 'S13-T12-Q3', 'S13-T67-Q1', 'S13-T67-Q2', 'S13-T67-Q3', 'S13-T38-Q1', 'S13-T78-Q2', 'S13-T78-Q3']),seenSuppressed=new Set(),seenShown=new Set();
+ for(const c of D.cases){b.click('teacherHome');b.click('caseTeacher');b.click('caseLevel:all');b.click('caseOpen:'+c.id);
+  const x=D.resolve(P,c.id);for(const q of x.items){
+   const own=q.evidence[0],extra=x.p.segments.find(s=>!own.includes(s.id)),wrong=(q.correct+1)%q.options.length;
+   for(const id of own)b.click('caseClue:'+id);if(extra)b.click('caseClue:'+extra.id);b.click('caseNext');b.click('caseAnswer:'+wrong);b.click('caseCheck');assertRetryDOM(b,1);
+   if(acts(b.html).includes('caseNext'))b.click('caseNext');b.click('caseAnswer:'+((wrong+1)%q.options.length===q.correct?(wrong+2)%q.options.length:(wrong+1)%q.options.length));b.click('caseCheck');assertRetryDOM(b,2);
+   if(suppressed.has(q.id)){assert(!b.html.includes('eb-recheck-hint'),q.id+' suppressed');seenSuppressed.add(q.id);}
+   else {assert(b.html.includes('eb-recheck-hint'),q.id+' shown');seenShown.add(q.id);}
+   b.click('caseModel');assert(b.html.includes('eb-target-a'));b.click('caseAdvance');count++;
+  }
+ }
+ assert.equal(count,57);assert.deepEqual(seenSuppressed,suppressed);assert.equal(seenShown.size,34);
+});
+test('rc85: desk extra can be deselected and self-corrected without rewriting original report',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01'),q=x.items[0];b.click('caseClue:s1');b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');assertRetryDOM(b,1);
+ assert(!acts(b.html).includes('caseNext'));assert.match(b.html,/data-act="caseCheck"[^>]*disabled/);
+ b.click('caseCheck');assertRetryDOM(b,1);b.click('caseClue:s2');b.click('caseCheck');assert(b.html.includes('自分で直せた'));assert(!b.html.includes('is-glow'));assert(!b.html.includes('eb-retrace'));b.click('caseAdvance');for(const q of x.items.slice(1))solve(b,q);
+ assert(b.html.includes('自分で直せた'));assert(text(b.html).includes('根拠：必要な根拠あり・追加あり'));assert(text(b.html).includes('2 / 3'));
+ b.click('caseReview:'+q.id);b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');assertRetryDOM(b,1);b.click('caseClue:s2');b.click('caseClue:s1');b.click('caseCheck');assert(b.html.includes('自分で直せた'));b.click('caseAdvance');assert(b.html.includes('cf-review-latest'));assert(text(b.html).includes('根拠：必要な根拠あり・追加あり'));
+});
+
+test('rc85: latest single-question review distinguishes the first submission and self-correction',()=>{
+ const b=boot(),D=b.g.DokkaiCaseFiles,x=D.resolve(b.g.PASSAGES,'CF01'),q=x.items[0];
+ b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');b.click('caseModel');b.click('caseAdvance');for(const item of x.items.slice(1))solve(b,item);
+ const latest=()=>{const m=b.html.match(/<p class="cf-review-latest">([\s\S]*?)<\/p>/);assert(m);assert(m[1].includes('解き直しの最初の結果'));return text(m[1]);};
+ const wrong=()=>{b.click('caseReview:'+q.id);b.click('caseClue:s2');b.click('caseNext');b.click('caseAnswer:'+q.correct);b.click('caseCheck');assertRetryDOM(b,1);};
+ wrong();b.click('caseClue:s2');b.click('caseClue:s1');b.click('caseCheck');b.click('caseAdvance');assert(latest().includes('自分で直せた'));assert(latest().includes('根拠を見直そう'));
+ wrong();b.click('caseModel');b.click('caseAdvance');assert(!latest().includes('自分で直せた'));
+ b.click('caseReview:'+q.id);solve(b,q);assert(!latest().includes('自分で直せた'));
 });
