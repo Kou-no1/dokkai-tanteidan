@@ -1,4 +1,4 @@
-/* Daily mysteries, based on existing authored passages. Page-session only. */
+/* Daily mysteries, based on existing authored passages. */
 (function(g){'use strict';
 const cases=[
  {id:'CF01',source:'S13-T01',title:'あかい かさの あしあと',mission:'みおの こうどうを じゅんばんに たどろう。'},
@@ -705,5 +705,72 @@ const guideMessages={
  ]
 };
 function guide(stage,grade=3){if(typeof stage!=='string'||!Object.hasOwn(guideMessages,stage))return null;const row=guideMessages[stage],character=cast.find(c=>c.id===row[0]),low=Number.isInteger(grade)&&grade>=1&&grade<=2;if(!character)return null;return {id:character.id,name:character.name,mark:character.mark,role:low?character.lowRole:character.role,text:row[low?1:2]};}
-const api={cases,bands,bandOf,gradeBand,dayNumber,deskReady,today,nextCase,FIRST_CASE,SECOND_CASE,THIRD_CASE,resolve,catalog,sourceGroups,start,edit,check,submit,showModel,rechecking,resultRow,retryReady,retryHint,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork,cast,portraitReady,portrait,guide};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
+// Keep completed investigations separate from the study and logic records.
+const HISTORY_KEY='manabitane.s13.dokkai.cases.v1';
+function historyStore(storage,P,E){
+ const empty=()=>({version:1,cfHistory:[],cfStoryProgress:[]});
+ const unique=a=>new Set(a).size===a.length;
+ const routes=storyCatalog(P);
+ function validReport(r){
+  try{
+   const s=restore(P,r);
+   if(!s||!Array.isArray(r.reviews)||s.reviews.length!==r.reviews.length||!unique(r.reviews.map(x=>x.qid)))return false;
+   for(const row of [...s.results,...s.reviews]){
+    const q=s.items.find(x=>x.id===row.qid),v=E.result(q,row.selected,row.answer);
+    if(row.correct!==v.answer||row.evidence!==v.evidence)return false;
+    if(Object.hasOwn(row,'selfCorrected')&&typeof row.selfCorrected!=='boolean')return false;
+   }
+   const ids=r.selfCorrected??[];
+   if(Object.hasOwn(r,'selfCorrected')&&!Array.isArray(r.selfCorrected))return false;
+   if(!unique(ids)||ids.length!==(s.selfCorrected||[]).length)return false;
+   const m=summary(s);
+   return ['total','answers','exact'].every(k=>r[k]===m[k]);
+  }catch{return false;}
+ }
+ function validStory(r){
+  const route=routes.find(x=>x.id===r?.id);
+  return !!route&&Array.isArray(r.completed)&&unique(r.completed)&&r.completed.every(id=>route.chapters.some(ch=>ch.caseId===id));
+ }
+ function read(){
+  const raw=storage.getItem(HISTORY_KEY),data=raw===null?empty():JSON.parse(raw);
+  if(data?.version!==1||!Array.isArray(data.cfHistory)||!Array.isArray(data.cfStoryProgress))throw Error('Invalid history');
+  const visible=empty();
+  for(const [key,check] of [['cfHistory',validReport],['cfStoryProgress',validStory]]){
+   const rows=data[key],counts=new Map();
+   for(const r of rows)counts.set(r?.id,(counts.get(r?.id)||0)+1);
+   visible[key]=rows.filter(r=>counts.get(r?.id)===1&&check(r));
+  }
+  return {data,visible};
+ }
+ const state={...empty(),warning:''};
+ const blocked='事件の調査記録を保存できません。元の記録はそのままです。このページで調査を続けられます。';
+ try{
+  const {data,visible}=read();Object.assign(state,visible);
+  if(data.cfHistory.length!==visible.cfHistory.length||data.cfStoryProgress.length!==visible.cfStoryProgress.length)state.warning='一部の調査記録を表示できません。元の記録は残しています。';
+ }catch{state.warning=blocked;state.locked=true;}
+ function save(report,routeId,review){
+  if(state.locked)return;
+  try{
+   const {data,visible}=read();
+   const previous=visible.cfHistory.find(r=>r.id===report.id);
+   if(!previous&&data.cfHistory.some(r=>r?.id===report.id))throw Error('Protected report');
+   if(review){
+    // A review must not supersede a newer investigation from another tab.
+    if(!previous||JSON.stringify(previous.results)!==JSON.stringify(report.results))throw Error('Changed report');
+    report={...previous,reviews:[...previous.reviews.filter(r=>r.qid!==review.qid),review]};
+   }
+   if(!validReport(report))throw Error('Invalid report');
+   data.cfHistory=[...data.cfHistory.filter(r=>r?.id!==report.id),report];
+   if(routeId){
+    const old=visible.cfStoryProgress.find(r=>r.id===routeId);
+    if(!old&&data.cfStoryProgress.some(r=>r?.id===routeId))throw Error('Protected story');
+    const completed=routes.find(r=>r.id===routeId).chapters.filter(ch=>ch.caseId===report.id||old?.completed.includes(ch.caseId)).map(ch=>ch.caseId);
+    data.cfStoryProgress=[...data.cfStoryProgress.filter(r=>r?.id!==routeId),{id:routeId,completed}];
+   }
+   storage.setItem(HISTORY_KEY,JSON.stringify(data));
+  }catch{state.warning=blocked;}
+ }
+ return {state,save};
+}
+const api={historyStore,HISTORY_KEY,cases,bands,bandOf,gradeBand,dayNumber,deskReady,today,nextCase,FIRST_CASE,SECOND_CASE,THIRD_CASE,resolve,catalog,sourceGroups,start,edit,check,submit,showModel,rechecking,resultRow,retryReady,retryHint,advance,summary,remember,restore,reviewPlan,startReview,rememberReview,boardResolve,boardStart,boardEdit,boardCheck,boardResult,writingTasks,writingStart,writingEdit,writingReady,writingSubmit,writingRevise,writingResult,writingCount,writingDirty,storyCatalog,storyRemember,office,storyReturn,storyAfter,artworkPlan,artworkReady,artwork,cast,portraitReady,portrait,guide};if(typeof module==='object'&&module.exports)module.exports=api;g.DokkaiCaseFiles=api;
 })(globalThis);

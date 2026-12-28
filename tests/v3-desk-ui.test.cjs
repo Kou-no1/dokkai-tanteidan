@@ -9,7 +9,7 @@ function boot(saved,Clock=Date){const g={};const order=[...src('index.html').mat
  const stub={focus(){},scrollIntoView(){}};const main={get innerHTML(){return html},set innerHTML(v){html=v},querySelector(s){return s==='#question-work'&&!html.includes('id="question-work"')?null:stub},querySelectorAll(){return []},focus(){},addEventListener(k,fn){events[k]=fn}};
  const els={};const body={classes:new Set(),classList:{toggle(c,on){on?body.classes.add(c):body.classes.delete(c)}}};
  const document={querySelector(s){return s==='#main'?main:(els[s]??={textContent:'',addEventListener(k,fn){this['on'+k]=fn}})},documentElement:{classList:{toggle(){}}},body};
- const window={scrollTo(){},addEventListener(){},print(){}};const localStorage={getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v}};
+ const window={scrollTo(){},addEventListener(){},print(){}};const localStorage={getItem:k=>storage[k]??null,setItem:(k,v)=>{if(Object.isFrozen(storage))throw Error('quota');storage[k]=v},removeItem:k=>{delete storage[k]}};
  new Function('PASSAGES','Engine','Curriculum','ReadingAid','ChoiceLab','LongRead','Aptitude','InfoLab','PrintStudio','document','window','localStorage','navigator','location','Date',src('app.js'))(g.PASSAGES,g.Engine,g.Curriculum,g.ReadingAid,g.ChoiceLab,g.LongRead,g.Aptitude,g.InfoLab,g.PrintStudio,document,window,localStorage,{},{protocol:'file:'},Clock);
  return {g,storage,body,els,get html(){return html},click(a){events.click({target:{closest:()=>({dataset:{act:a},disabled:false})}})}};}
 const acts=h=>[...h.matchAll(/data-act="([^"]+)"/g)].map(m=>m[1]);
@@ -233,4 +233,64 @@ test('rc85: latest single-question review distinguishes the first submission and
  wrong();b.click('caseClue:s2');b.click('caseClue:s1');b.click('caseCheck');b.click('caseAdvance');assert(latest().includes('自分で直せた'));assert(latest().includes('根拠を見直そう'));
  wrong();b.click('caseModel');b.click('caseAdvance');assert(!latest().includes('自分で直せた'));
  b.click('caseReview:'+q.id);solve(b,q);assert(!latest().includes('自分で直せた'));
+});
+
+const CASE_KEY='manabitane.s13.dokkai.cases.v1',LOGIC_KEY='manabitane.logic-roadmap.preview.v1';
+const questions=(b,id)=>b.g.DokkaiCaseFiles.resolve(b.g.PASSAGES,id).items;
+function finishCase(b,id){for(const q of questions(b,id))solve(b,q);}
+function fixAnswer(b,q){
+ for(const id of q.evidence[0])b.click('caseClue:'+id);
+ b.click('caseNext');b.click('caseAnswer:'+((q.correct+1)%q.options.length));b.click('caseCheck');assertRetryDOM(b,1);
+ b.click('caseAnswer:'+q.correct);b.click('caseCheck');assert(b.html.includes('自分で直せた'));
+}
+test('rc86 completed report, shelf, corrections and review survive reload, never intermediate work',()=>{
+ const b=boot({[LOGIC_KEY]:'unchanged'}),[first,...rest]=questions(b,'CF01');
+ assert.equal(b.storage[CASE_KEY],undefined);fixAnswer(b,first);assert.equal(b.storage[CASE_KEY],undefined);
+ b.click('caseAdvance');for(const q of rest)solve(b,q);
+ const saved=JSON.parse(b.storage[CASE_KEY]);assert.deepEqual(Object.keys(saved).sort(),['cfHistory','cfStoryProgress','version']);
+ const report=saved.cfHistory[0];assert.deepEqual(report.selfCorrected,[first.id]);assert.equal(report.results[0].correct,false);assert.deepEqual(report.results[0].selected,first.evidence[0]);
+ const page=boot(b.storage);page.click('caseHome');page.click('caseReport:CF01');assert(page.html.includes('自分で直せた'));
+ page.click('caseReview:'+first.id);fixAnswer(page,first);
+ const after=JSON.parse(page.storage[CASE_KEY]).cfHistory[0];assert.deepEqual(after.results,report.results);assert.deepEqual(after.selfCorrected,report.selfCorrected);assert.equal(after.reviews[0].selfCorrected,true);assert.equal(after.reviews[0].correct,false);
+ const again=boot(page.storage);again.click('caseHome');again.click('caseReport:CF01');assert.match(again.html,/cf-review-latest[^]*?自分で直せた/);
+ again.click('notebook');assert(again.html.includes('data-shelf="CF01"'));assert.equal(again.storage[LOGIC_KEY],'unchanged');assert.equal(again.storage[KEY],undefined);
+});
+test('rc86 saved chapters and daily desk use separate session flags, grade and next case',()=>{
+ const b=boot();b.click('moreHome');b.click('caseStoryHome');b.click('caseStoryMap:ST01');b.click('caseStoryOpen:CF01');finishCase(b,'CF01');
+ assert.deepEqual(JSON.parse(b.storage[CASE_KEY]).cfStoryProgress,[{id:'ST01',completed:['CF01']}]);
+ const D=b.g.DokkaiCaseFiles,P=b.g.PASSAGES;
+ const day=Array.from({length:5},(_,i)=>new Date(2027,0,i+1,12)).find(d=>D.today(P,'novice',d)!=='CF01');
+ class Clock extends Date{constructor(...args){super(...(args.length?args:[day.getTime()]));}}
+ const page=boot(b.storage,Clock);assert(text(page.html).includes('きょうの 事件'));assert(text(page.html).includes(D.resolve(P,D.today(P,'novice',day)).c.title));assert(!page.html.includes('eb-cue'));
+ page.click('teacherHome');page.click('grade:6');page.click('home');assert(text(page.html).includes(D.resolve(P,D.today(P,'master',day)).c.title));
+ page.click('moreHome');page.click('caseStoryHome');page.click('caseStoryMap:ST01');assert.equal((page.html.match(/data-done="true"/g)||[]).length,1);
+ const next=boot(b.storage);next.click('caseHome');next.click('caseOpen:CF19');finishCase(next,'CF19');next.click('caseNextCase');assert(!text(next.html).includes(D.resolve(P,'CF01').c.title));
+});
+test('rc86 invalid root and inaccessible storage stay protected, valid rows remain usable',()=>{
+ for(const raw of ['{','null','{}','{"version":2,"cfHistory":[],"cfStoryProgress":[]}','{"version":1,"cfHistory":{},"cfStoryProgress":[]}']){
+  const b=boot({[CASE_KEY]:raw});finishCase(b,'CF01');assert(b.html.includes('cf-report'));assert(b.html.includes('調査記録を保存できません'));assert.equal(b.storage[CASE_KEY],raw);
+ }
+ const b=boot();finishCase(b,'CF01');const saved=JSON.parse(b.storage[CASE_KEY]);
+ const bad=[null,{id:'CF99',future:true},{id:'CF02',results:[]}];saved.cfHistory.push(...bad);saved.cfStoryProgress.push({id:'ST01',completed:['CF99']});
+ const p=boot({[CASE_KEY]:JSON.stringify(saved)});p.click('caseHome');assert(acts(p.html).includes('caseReport:CF01'));assert(!acts(p.html).includes('caseReport:CF02'));
+ p.click('caseOpen:CF08');finishCase(p,'CF08');const merged=JSON.parse(p.storage[CASE_KEY]);assert.deepEqual(merged.cfHistory.slice(1,4),bad);assert.deepEqual(merged.cfStoryProgress,saved.cfStoryProgress);
+ p.click('caseHome');p.click('caseOpen:CF02');finishCase(p,'CF02');assert.deepEqual(JSON.parse(p.storage[CASE_KEY]),merged);
+ const quota=boot(b.storage);Object.freeze(quota.storage);quota.click('caseHome');quota.click('caseOpen:CF08');finishCase(quota,'CF08');assert(quota.html.includes('cf-report'));assert(quota.html.includes('調査記録を保存できません'));assert.equal(quota.storage[CASE_KEY],b.storage[CASE_KEY]);
+});
+test('rc86 rereads other tab before writing and keeps latest report per case',()=>{
+ const a=boot(),b=boot();finishCase(a,'CF01');b.storage[CASE_KEY]=a.storage[CASE_KEY];b.click('caseHome');b.click('caseOpen:CF08');finishCase(b,'CF08');
+ assert.deepEqual(JSON.parse(b.storage[CASE_KEY]).cfHistory.map(r=>r.id),['CF01','CF08']);
+ b.click('caseHome');b.click('caseOpen:CF08');finishCase(b,'CF08');assert.equal(JSON.parse(b.storage[CASE_KEY]).cfHistory.length,2);
+});
+test('rc86 explicit clear includes cases even for protected study data, cancel leaves both intact',()=>{
+ const seed=boot();finishCase(seed,'CF01');
+ for(const locked of [true,false]){
+  const data={...seed.storage,[LOGIC_KEY]:'keep'};if(locked)data[KEY]='{bad';
+  const b=boot(data);b.els['#settings'].onclick();assert(b.html.includes('バックアップに含まれず'));
+  try{
+   globalThis.confirm=msg=>{assert(msg.includes('事件の調査記録'));return false;};b.click('clear');assert.deepEqual(b.storage,data);
+   globalThis.confirm=()=>true;b.click('clear');assert.equal(b.storage[CASE_KEY],undefined);assert.equal(b.storage[LOGIC_KEY],'keep');assert.deepEqual(JSON.parse(b.storage[KEY]).attempts,[]);
+   b.click('caseHome');assert(!acts(b.html).includes('caseReport:CF01'));
+  }finally{delete globalThis.confirm;}
+ }
 });
